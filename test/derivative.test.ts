@@ -479,10 +479,18 @@ describe('charts that load their own history', () => {
   });
 
   it("averages the rate into a 24-hour clock's number ring, not as a meter's change", async () => {
-    const card = await mount({ style: 'day_clock' });
-    const label = card.shadowRoot!.querySelector('.dc-ring')!.getAttribute('aria-label')!;
-    expect(label).toMatch(/kW/);
-    expect(label).not.toMatch(/kWh/);
+    // The ring covers today only, and the history above reaches back 6 hours: pin the clock to
+    // midday so the readings land on today whatever time the suite runs.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 5, 15, 12, 0, 0));
+    try {
+      const card = await mount({ style: 'day_clock' });
+      const label = card.shadowRoot!.querySelector('.dc-ring')!.getAttribute('aria-label')!;
+      expect(label).toMatch(/kW/);
+      expect(label).not.toMatch(/kWh/);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('leaves climate and wind rose charts as they were', async () => {
