@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "Disposizione e condivisione",
   "editor_notice_group_by": "Il raggruppamento per {by} è stato disattivato: {style} non può raggruppare in questo modo.",
   "editor_notice_sorted": "Ordinato dal più vuoto. Puoi cambiarlo con Ordina in Visualizzazione.",
+  "editor_notice_dropped": "{options} disattivato: {style} li legge in modo diverso.",
   "editor_summary_no_entities": "Ancora nessuna entità",
   "editor_summary_entity_one": "1 entità",
   "editor_summary_entities": "{count} entità",

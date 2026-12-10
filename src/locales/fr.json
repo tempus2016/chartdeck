@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "Disposition et partage",
   "editor_notice_group_by": "Le regroupement par {by} a été désactivé : {style} ne peut pas regrouper ainsi.",
   "editor_notice_sorted": "Trié du plus vide au plus plein. Modifiez-le avec Tri dans Affichage.",
+  "editor_notice_dropped": "{options} désactivé : {style} les lit autrement.",
   "editor_summary_no_entities": "Aucune entité pour l'instant",
   "editor_summary_entity_one": "1 entité",
   "editor_summary_entities": "{count} entités",

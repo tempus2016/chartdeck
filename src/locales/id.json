@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "Tata letak dan berbagi",
   "editor_notice_group_by": "Pengelompokan menurut {by} dimatikan: {style} tidak bisa mengelompokkan dengan cara itu.",
   "editor_notice_sorted": "Diurutkan dari yang paling kosong. Ubah dengan Urutkan di bawah Tampilan.",
+  "editor_notice_dropped": "{options} dimatikan: {style} membacanya secara berbeda.",
   "editor_summary_no_entities": "Belum ada entitas",
   "editor_summary_entity_one": "1 entitas",
   "editor_summary_entities": "{count} entitas",

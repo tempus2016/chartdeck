@@ -45,6 +45,7 @@ import { withDerivativeFields } from '../history/transform-derivative';
 import { withRollingFields } from '../history/transform-rolling';
 import { withCostFields } from './cost-editor';
 import { computeHelper } from './helper';
+import { dropUnfitOptions } from './style-switch';
 import { etaEditor } from './eta-editor';
 import { ETA_STYLES } from '../eta';
 import { presetFor } from './bands-editor';
@@ -744,6 +745,17 @@ export class ChartdeckCardEditor extends LitElement {
     if (style === 'battery' && next.sort === undefined) {
       notices.push(this._label('editor_notice_sorted'));
       next = setOption(next, ['sort'], 'ascending');
+    }
+    // Options the new style reads differently (or not at all) and rejects are dropped, and said.
+    const fitted = dropUnfitOptions(next);
+    if (fitted.dropped.length) {
+      next = fitted.config;
+      notices.push(
+        localize(this.hass, 'editor_notice_dropped', {
+          options: fitted.dropped.join(', '),
+          style: name,
+        }),
+      );
     }
     this._notice = notices.length ? notices.join(' ') : undefined;
     this._focusStyle = style;

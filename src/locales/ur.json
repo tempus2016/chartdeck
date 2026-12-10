@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "ترتیبِ صفحہ اور اشتراک",
   "editor_notice_group_by": "{by} کے لحاظ سے گروپ بندی بند کر دی گئی: {style} اس طرح گروپ نہیں کر سکتا۔",
   "editor_notice_sorted": "سب سے خالی پہلے ترتیب دیا گیا۔ اسے ڈسپلے کے تحت ترتیب سے بدلیں۔",
+  "editor_notice_dropped": "{options} بند کر دیا گیا: {style} انہیں مختلف طرح پڑھتا ہے۔",
   "editor_summary_no_entities": "ابھی کوئی ہستی نہیں",
   "editor_summary_entity_one": "1 ہستی",
   "editor_summary_entities": "{count} ہستیاں",

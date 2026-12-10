@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "Bố cục và chia sẻ",
   "editor_notice_group_by": "Đã tắt nhóm theo {by}: {style} không thể nhóm theo cách đó.",
   "editor_notice_sorted": "Đã sắp xếp cạn nhất trước. Đổi bằng Sắp xếp trong Hiển thị.",
+  "editor_notice_dropped": "Đã tắt {options}: {style} đọc chúng theo cách khác.",
   "editor_summary_no_entities": "Chưa có thực thể",
   "editor_summary_entity_one": "1 thực thể",
   "editor_summary_entities": "{count} thực thể",

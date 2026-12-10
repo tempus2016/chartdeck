@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "레이아웃 및 공유",
   "editor_notice_group_by": "{by} 기준 그룹화를 껐습니다. {style}에서는 이 방식으로 그룹화할 수 없습니다.",
   "editor_notice_sorted": "남은 양이 적은 순으로 정렬했습니다. \"표시\"의 \"정렬\"에서 바꿀 수 있습니다.",
+  "editor_notice_dropped": "{options}을(를) 껐습니다: {style}에서는 다르게 읽습니다.",
   "editor_summary_no_entities": "아직 구성요소가 없습니다",
   "editor_summary_entity_one": "구성요소 1개",
   "editor_summary_entities": "구성요소 {count}개",

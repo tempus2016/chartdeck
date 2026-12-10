@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "Indeling en delen",
   "editor_notice_group_by": "Groeperen per {by} is uitgezet: {style} kan niet zo groeperen.",
   "editor_notice_sorted": "Gesorteerd met de leegste eerst. Wijzig dit met Sorteren onder Weergave.",
+  "editor_notice_dropped": "{options} uitgezet: {style} leest ze anders.",
   "editor_summary_no_entities": "Nog geen entiteiten",
   "editor_summary_entity_one": "1 entiteit",
   "editor_summary_entities": "{count} entiteiten",

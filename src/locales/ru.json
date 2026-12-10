@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "Расположение и обмен",
   "editor_notice_group_by": "Группировка по {by} отключена: стиль {style} не умеет так группировать.",
   "editor_notice_sorted": "Отсортировано от самых пустых. Изменить можно в пункте «Сортировка» раздела «Отображение».",
+  "editor_notice_dropped": "Отключено: {options}. {style} понимает их иначе.",
   "editor_summary_no_entities": "Пока нет объектов",
   "editor_summary_entity_one": "1 объект",
   "editor_summary_entities": "Объекты: {count}",

@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "Layout and sharing",
   "editor_notice_group_by": "Grouping by {by} was turned off: {style} can't group that way.",
   "editor_notice_sorted": "Sorted emptiest first. Change it with Sort under Display.",
+  "editor_notice_dropped": "Turned off {options}: {style} reads them differently.",
   "editor_summary_no_entities": "No entities yet",
   "editor_summary_entity_one": "1 entity",
   "editor_summary_entities": "{count} entities",
