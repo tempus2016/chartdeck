@@ -1,6 +1,7 @@
 import { css, html, nothing, svg } from 'lit';
 import type { TemplateResult } from 'lit';
 import { baseColor, bandFor } from '../bands';
+import { entityEta, etaLine } from '../eta';
 import { DEFAULT_BANDS } from '../config';
 import { localize } from '../localize';
 import type { ResolvedEntity } from '../resolve';
@@ -56,17 +57,20 @@ function glyph(level: number, color: string | undefined) {
 function tile(e: ResolvedEntity, index: number, ctx: ChartContext): TemplateResult {
   const { show } = ctx.config;
   const color = e.available ? batteryColor(e) : undefined;
+  const eta = entityEta(e, ctx.hass, ctx.requestUpdate);
+  const label = eta ? `${e.label}, ${eta.text}` : e.label;
   return html`<div
     class="entity battery ${e.available ? '' : 'unavailable'}"
     data-index=${index}
     tabindex="0"
     role="img"
-    aria-label=${e.label}
-    title=${e.label}
+    aria-label=${label}
+    title=${label}
+    style=${color ? `--c-start: ${baseColor(color)}` : nothing}
   >
     ${glyph(e.available ? e.position : 0, color)}
     ${show.value || !e.available ? html`<span class="battery-value">${e.display}</span>` : nothing}
-    ${show.name ? html`<span class="battery-name">${e.name}</span>` : nothing}
+    ${show.name ? html`<span class="battery-name">${e.name}</span>` : nothing} ${etaLine(eta)}
   </div>`;
 }
 

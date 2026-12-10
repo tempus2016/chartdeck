@@ -16,6 +16,7 @@ import {
 import type { Box } from '../gauge';
 import { arcPath, needlePath, polar } from '../geometry';
 import { ghostFor, ghostMarks, ghostStyles } from '../gauge-ghost';
+import { etaLine } from '../eta';
 import { fitStatusText } from '../status-text';
 import type { ResolvedBand } from '../types';
 import type { ValueStyleModule } from './index';
@@ -175,7 +176,7 @@ export const needle: ValueStyleModule = {
       white-space: nowrap;
     }
   `,
-  render(e, { show, hass, requestUpdate }) {
+  render(e, { show, hass, requestUpdate, eta }) {
     const options = e.config.gauge;
     const angles = gaugeAngles(DEFAULT_ANGLES, options);
     const at = (t: number) => angleAt(angles, t);
@@ -292,6 +293,7 @@ export const needle: ValueStyleModule = {
             </div>`
           : nothing
       }
+      ${etaLine(eta)}
     </div>`;
   },
 };

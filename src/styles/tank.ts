@@ -1,6 +1,7 @@
 import { css, html, nothing } from 'lit';
 import type { ValueStyleModule } from './index';
 import { iconOverride } from '../resolve';
+import { etaLine } from '../eta';
 
 /** Vertical tank: a 40 x 140 tube that fills from the bottom. */
 export const tank: ValueStyleModule = {
@@ -72,7 +73,7 @@ export const tank: ValueStyleModule = {
       white-space: nowrap;
     }
   `,
-  render(e, { show, hass }) {
+  render(e, { show, hass, eta }) {
     return html`
       ${
         show.icon
@@ -89,7 +90,7 @@ export const tank: ValueStyleModule = {
         <div class="fill"></div>
         ${show.target && e.targetPosition !== null && e.available ? html`<div class="target"></div>` : nothing}
       </div>
-      ${show.name ? html`<span class="name">${e.name}</span>` : nothing}
+      ${show.name ? html`<span class="name">${e.name}</span>` : nothing} ${etaLine(eta)}
     `;
   },
 };

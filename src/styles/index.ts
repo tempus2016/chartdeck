@@ -1,5 +1,6 @@
 import type { CSSResult, SVGTemplateResult, TemplateResult } from 'lit';
 import type { FieldBinding } from '../editor/schemas';
+import type { EtaView } from '../eta';
 import type { ResolvedEntity } from '../resolve';
 import type { CardConfig, HomeAssistant, NormalizedConfig, ShowOptions, StyleName } from '../types';
 import { area } from './area';
@@ -58,6 +59,8 @@ export interface RenderContext {
   hass: HomeAssistant;
   /** Ask the card to draw again, for a value style that loads something (the gauges' ghost). */
   requestUpdate?(): void;
+  /** Time to full / empty, when the card asks for it and the value is heading somewhere. */
+  eta?: EtaView | null;
 }
 
 /** Where a style sits in the editor's style picker. */

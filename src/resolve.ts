@@ -57,6 +57,8 @@ export interface ResolvedEntity {
    * doesn't describe it then.
    */
   formula?: 'meter' | 'measurement';
+  /** The card's `eta.target` read (in the card's unit), when it sets one; null when it has no number. */
+  etaTarget?: number | null;
 }
 
 const warned = new Set<string>();
@@ -224,6 +226,7 @@ function resolveOne(entity: MergedEntity, hass: HomeAssistant): ResolvedEntity {
     display,
     label: display ? `${name}, ${display}` : name,
     ...(formula ? { formula: formulaKind(formula, hass) } : {}),
+    ...(entity.eta?.target !== undefined ? { etaTarget: resolveLimit(entity.eta.target, hass, 'limit', unit) } : {}),
   };
 }
 
@@ -263,7 +266,7 @@ export function watchedEntityIds(config: NormalizedConfig): Set<string> {
     ids.add(e.entity);
     const formula = formulaOf(e);
     if (formula) for (const id of formulaEntities(formula)) ids.add(id);
-    for (const limit of [e.min, e.max, e.target, ...e.severity.map((b) => b.from)]) {
+    for (const limit of [e.min, e.max, e.target, e.eta?.target, ...e.severity.map((b) => b.from)]) {
       if (typeof limit === 'string' && limit !== '') ids.add(limit);
     }
   }
