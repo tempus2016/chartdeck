@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "布局与共享",
   "editor_notice_group_by": "已关闭按{by}分组：{style}无法这样分组。",
   "editor_notice_sorted": "已按剩余最少的在前排序。可在“显示”下的“排序”中更改。",
+  "editor_notice_dropped": "已关闭 {options}：{style} 对它们的理解不同。",
   "editor_summary_no_entities": "尚无实体",
   "editor_summary_entity_one": "1 个实体",
   "editor_summary_entities": "{count} 个实体",

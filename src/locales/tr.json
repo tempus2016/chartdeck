@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "Düzen ve paylaşım",
   "editor_notice_group_by": "{by} ölçütüne göre gruplama kapatıldı: {style} bu şekilde gruplayamaz.",
   "editor_notice_sorted": "En boş olan önce sıralandı. Görünüm altındaki Sıralama ile değiştirin.",
+  "editor_notice_dropped": "{options} kapatıldı: {style} bunları farklı okur.",
   "editor_summary_no_entities": "Henüz varlık yok",
   "editor_summary_entity_one": "1 varlık",
   "editor_summary_entities": "{count} varlık",

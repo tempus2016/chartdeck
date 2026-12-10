@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "Układ i współdzielenie",
   "editor_notice_group_by": "Grupowanie według {by} zostało wyłączone: styl {style} nie może tak grupować.",
   "editor_notice_sorted": "Posortowano od najbardziej pustych. Zmień to opcją Sortowanie w sekcji Wyświetlanie.",
+  "editor_notice_dropped": "Wyłączono {options}: {style} odczytuje je inaczej.",
   "editor_summary_no_entities": "Nie dodano jeszcze encji",
   "editor_summary_entity_one": "1 encja",
   "editor_summary_entities": "Encje: {count}",

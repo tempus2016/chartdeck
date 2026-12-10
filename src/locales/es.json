@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "Disposición y uso compartido",
   "editor_notice_group_by": "Se ha desactivado agrupar por {by}: {style} no puede agrupar así.",
   "editor_notice_sorted": "Ordenado de más vacío a más lleno. Cámbialo con Ordenar en Visualización.",
+  "editor_notice_dropped": "Se desactivó {options}: {style} los interpreta de otra forma.",
   "editor_summary_no_entities": "Aún no hay entidades",
   "editor_summary_entity_one": "1 entidad",
   "editor_summary_entities": "{count} entidades",

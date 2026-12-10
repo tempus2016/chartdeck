@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "বিন্যাস ও শেয়ারিং",
   "editor_notice_group_by": "{by} অনুযায়ী গ্রুপ করা বন্ধ করা হয়েছে: {style} এভাবে গ্রুপ করতে পারে না।",
   "editor_notice_sorted": "সবচেয়ে খালিটি আগে সাজানো হয়েছে। প্রদর্শন-এর অধীনে সাজানো দিয়ে এটি বদলান।",
+  "editor_notice_dropped": "{options} বন্ধ করা হয়েছে: {style} এগুলো অন্যভাবে পড়ে।",
   "editor_summary_no_entities": "এখনও কোনো সত্তা নেই",
   "editor_summary_entity_one": "1টি সত্তা",
   "editor_summary_entities": "{count}টি সত্তা",

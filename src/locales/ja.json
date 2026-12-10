@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "レイアウトと共有",
   "editor_notice_group_by": "{by}によるグループ化をオフにしました。{style}ではこの方法でグループ化できません。",
   "editor_notice_sorted": "残量の少ない順に並べ替えました。「表示」の「並べ替え」で変更できます。",
+  "editor_notice_dropped": "{options} をオフにしました: {style} では意味が異なります。",
   "editor_summary_no_entities": "まだエンティティがありません",
   "editor_summary_entity_one": "1 個のエンティティ",
   "editor_summary_entities": "{count} 個のエンティティ",

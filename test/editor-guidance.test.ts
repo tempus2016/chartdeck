@@ -199,6 +199,17 @@ describe('style picker', () => {
     expect(events.at(-1)!.style).toBe('ring');
   });
 
+  it('drops options the new style reads differently, and says so', async () => {
+    const { editor, events } = await mount({ style: 'diverging_bars', labels: 'difference', mode: 'pyramid' });
+    button(editor, 'line').click();
+    await settle(editor);
+    const config = events.at(-1)!;
+    expect(config.style).toBe('line');
+    expect('labels' in config).toBe(false);
+    expect((config as Record<string, unknown>).mode).toBe('pyramid');
+    expect(q(editor, 'ha-alert[data-notice]')!.textContent).toBe('Turned off labels: Line reads them differently.');
+  });
+
   it('picking the chosen style again changes nothing', async () => {
     const { editor, events } = await mount({ style: 'ring' });
     button(editor, 'ring').click();

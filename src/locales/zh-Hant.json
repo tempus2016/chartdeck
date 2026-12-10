@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "版面配置與共用",
   "editor_notice_group_by": "已關閉依{by}分組：{style}無法這樣分組。",
   "editor_notice_sorted": "已依剩餘最少的在前排序。可在「顯示」下的「排序」中變更。",
+  "editor_notice_dropped": "已關閉 {options}：{style} 對它們的理解不同。",
   "editor_summary_no_entities": "尚無實體",
   "editor_summary_entity_one": "1 個實體",
   "editor_summary_entities": "{count} 個實體",

@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "Anordnung und Teilen",
   "editor_notice_group_by": "Gruppieren nach {by} wurde ausgeschaltet: {style} kann nicht so gruppieren.",
   "editor_notice_sorted": "Sortiert: die leersten zuerst. Ändere das mit Sortierung unter Anzeige.",
+  "editor_notice_dropped": "{options} ausgeschaltet: {style} liest sie anders.",
   "editor_summary_no_entities": "Noch keine Entitäten",
   "editor_summary_entity_one": "1 Entität",
   "editor_summary_entities": "{count} Entitäten",

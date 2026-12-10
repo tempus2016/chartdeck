@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "التخطيط والمشاركة",
   "editor_notice_group_by": "أُوقف التجميع حسب {by}: لا يمكن لـ {style} التجميع بهذه الطريقة.",
   "editor_notice_sorted": "مرتّب من الأفرغ أولًا. غيّر ذلك من الترتيب ضمن العرض.",
+  "editor_notice_dropped": "تم إيقاف {options}: يقرأها {style} بشكل مختلف.",
   "editor_summary_no_entities": "لا توجد كيانات بعد",
   "editor_summary_entity_one": "كيان واحد",
   "editor_summary_entities": "{count} كيانات",

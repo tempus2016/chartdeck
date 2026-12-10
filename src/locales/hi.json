@@ -1221,6 +1221,7 @@
   "editor_chart_group_layout": "लेआउट और साझा करना",
   "editor_notice_group_by": "{by} के अनुसार समूहित करना बंद किया गया: {style} इस तरह समूहित नहीं कर सकता।",
   "editor_notice_sorted": "सबसे खाली पहले क्रमबद्ध किया गया। इसे प्रदर्शन के अंतर्गत क्रमबद्ध करें से बदलें।",
+  "editor_notice_dropped": "{options} बंद किया गया: {style} इन्हें अलग तरह से पढ़ता है।",
   "editor_summary_no_entities": "अभी कोई इकाई नहीं",
   "editor_summary_entity_one": "1 इकाई",
   "editor_summary_entities": "{count} इकाइयाँ",
