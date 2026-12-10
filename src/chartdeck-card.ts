@@ -6,6 +6,7 @@ import { colorStops, legendItems } from './bands';
 import { exportMenu, exportStyles, forgetPlotted, placeExport, stopExport, validateExport } from './chart/export';
 import { normalizeConfig } from './config';
 import { withClassDefaults } from './class-defaults';
+import { entityEta, etaStyles } from './eta';
 import { energyChecked, energyConfig } from './history/energy';
 import { energyTotals } from './history/energy-totals';
 import { pauseStore } from './history/store';
@@ -73,7 +74,7 @@ export class ChartdeckCard extends LitElement {
     _config: { state: true },
   };
 
-  static styles = [shared, exportStyles, ...Object.values(STYLES).map((s) => s.styles)];
+  static styles = [shared, exportStyles, etaStyles, ...Object.values(STYLES).map((s) => s.styles)];
 
   declare hass?: HomeAssistant;
   /** Set by Home Assistant on the editor's preview card, which it rebuilds on every change. */
@@ -89,6 +90,10 @@ export class ChartdeckCard extends LitElement {
   private _readyScheduled = false;
   /** performance.now() when `ready` was set, i.e. when the draw-in started. */
   private _readyAt = -Infinity;
+  /** Set while rendering when an entity shows its time to full or empty. */
+  private _etaShown = false;
+  /** Redraws once a minute while an ETA shows, so "Full in 12 min" counts down on a quiet sensor. */
+  private _etaTimer?: ReturnType<typeof setInterval>;
 
   static getStubConfig(hass: HomeAssistant): CardConfig {
     const numeric = Object.values(hass?.states ?? {}).filter(
@@ -248,6 +253,16 @@ export class ChartdeckCard extends LitElement {
     this._scheduleReady();
     this._syncActions();
     placeExport(this);
+    this._syncEtaTimer();
+  }
+
+  private _syncEtaTimer(): void {
+    if (this._etaShown && this.isConnected && !this._etaTimer) {
+      this._etaTimer = setInterval(() => this.requestUpdate(), 60_000);
+    } else if ((!this._etaShown || !this.isConnected) && this._etaTimer) {
+      clearInterval(this._etaTimer);
+      this._etaTimer = undefined;
+    }
   }
 
   connectedCallback(): void {
@@ -257,6 +272,7 @@ export class ChartdeckCard extends LitElement {
     const style = this._config ? STYLES[this._config.style] : undefined;
     if (style && isChart(style)) this.requestUpdate();
     this._syncActions();
+    this._syncEtaTimer();
     // Moved while drawing in (masonry re-lays out its columns just after the first render): the
     // re-inserted element has lost its running transition and would snap to the final value, so
     // start the draw-in over. Re-attached later (e.g. switching views), it stays drawn.
@@ -280,6 +296,7 @@ export class ChartdeckCard extends LitElement {
     stopExport(this);
     for (const detach of this._detachers.values()) detach();
     this._detachers.clear();
+    this._syncEtaTimer();
   }
 
   /** Attach gesture handlers once per `.entity` element; config is read at event time. */
@@ -309,6 +326,8 @@ export class ChartdeckCard extends LitElement {
     const config = this._config!;
     const interactive = isInteractive(e.config);
     const stops = colorStops(e.band.color);
+    const eta = entityEta(e, hass, this._redraw);
+    if (eta) this._etaShown = true;
     const vars =
       `--start:${e.span[0]};--end:${e.span[1]};--pos:${e.position};--target:${e.targetPosition ?? 0};` +
       `--c-start:${stops.start};--c-end:${stops.end}`;
@@ -321,15 +340,16 @@ export class ChartdeckCard extends LitElement {
       aria-valuenow=${e.available ? String(e.value) : nothing}
       aria-valuemin=${e.min}
       aria-valuemax=${e.max}
-      aria-label=${e.label}
+      aria-label=${eta ? `${e.label}, ${eta.text}` : e.label}
       tabindex=${interactive ? 0 : nothing}
       style=${vars}
     >
-      ${style.render(e, { show: config.show, hass, requestUpdate: this._redraw })}
+      ${style.render(e, { show: config.show, hass, requestUpdate: this._redraw, eta })}
     </div>`;
   }
 
   render() {
+    this._etaShown = false;
     if (!this._config) return nothing;
     const hass = this.hass;
     // `source: energy`: the entities come from the Energy dashboard's settings, once they load.

@@ -34,8 +34,18 @@ import type { ChartSeries, HistoryFrame } from './frame';
 import { chartArea, gridStyles, plotAxes, plotWidth, stopChartWidth } from './grid';
 import { chartFrame, chartLayout, headerOver, layoutStyles, validateLayout } from './layout';
 import { FIT, clipFit, linearFit, significantDecimals } from './fit';
+import { connectArrows, connectLines, connectOptions, connectStyles, validateConnect } from './scatter-connect';
 import type { Fit, LinearFit } from './fit';
 import { extent } from './scale';
+import {
+  QUADRANT_FIELDS,
+  QUADRANT_SCHEMA,
+  dividerValue,
+  quadrantLayer,
+  quadrantStyles,
+  quadrantsOf,
+  validateQuadrants,
+} from './scatter-quadrants';
 import { dotsPath } from './series-style';
 import { stopHover, tooltipEnabled, tooltipStyles, validateTooltipOptions } from './tooltip';
 import {
@@ -53,6 +63,17 @@ import {
   xRange,
 } from './xy';
 import { maxOf, minOf } from '../minmax';
+import {
+  DENSITY,
+  DEFAULT_HEX_SIZE,
+  HEX_LIMITS,
+  densityOptions,
+  hexLegend,
+  hexStyles,
+  hexbinLayer,
+  validateDensity,
+} from './hexbin';
+import type { HexLayer } from './hexbin';
 
 /**
  * Scatter and bubble charts: one entity's readings against another's, paired in time (or against
@@ -188,16 +209,19 @@ export function validateXY(raw: CardConfig, kind: XYKind): void {
   validateXRange(raw);
   checkRange(raw, 'jitter', JITTER_LIMITS);
   if (kind === 'scatter') {
+    validateConnect(raw);
     if (raw.against !== undefined && !AGAINST.includes(raw.against as Against)) {
       throw new Error(`"against" must be one of: ${AGAINST.join(', ')}`);
     }
     checkRange(raw, 'dot_size', DOT_LIMITS);
+    validateQuadrants(raw);
     if (raw.fit !== undefined && !FIT.includes(raw.fit as Fit)) {
       throw new Error(`"fit" must be one of: ${FIT.join(', ')}`);
     }
     if (raw.now_point !== undefined && typeof raw.now_point !== 'boolean') {
       throw new Error('"now_point" must be true or false');
     }
+    validateDensity(raw);
   } else {
     checkRange(raw, 'min_size', SIZE_LIMITS);
     checkRange(raw, 'max_size', SIZE_LIMITS);
@@ -383,14 +407,18 @@ export function renderXY(ctx: ChartContext, kind: XYKind, now = Date.now()): Tem
           return v ? [{ s, v }] : [];
         })
       : [];
-  const ys = [...all.map((m) => m.v[1]), ...nows.map((n) => n.v[1])];
+  // Quadrants (scatter against an entity): the dividers that have a value, kept on the axes.
+  const quads = fitting ? quadrantsOf(ctx.raw) : undefined;
+  const qx = dividerValue(quads?.x, ctx.hass);
+  const qy = dividerValue(quads?.y, ctx.hass);
+  const ys = [...all.map((m) => m.v[1]), ...nows.map((n) => n.v[1]), ...(qy !== undefined ? [qy] : [])];
   const yData: [number, number] = [minOf(ys), maxOf(ys)];
   let axes;
   let xLabel: ((v: number) => string) | undefined;
   if (byTime) {
     axes = plotAxes(ctx, frame.range, extent(frame.series.map((s) => s.points)));
   } else {
-    const xs = [...all.map((m) => m.v[0]), ...nows.map((n) => n.v[0])];
+    const xs = [...all.map((m) => m.v[0]), ...nows.map((n) => n.v[0]), ...(qx !== undefined ? [qx] : [])];
     axes = valueAxes(ctx, [minOf(xs), maxOf(xs)], yData, { x: xRange(ctx.raw) });
     const decimals = xDecimals(axes);
     xLabel = (v) => formatNumber(v, decimals, ctx.hass);
@@ -401,6 +429,25 @@ export function renderXY(ctx: ChartContext, kind: XYKind, now = Date.now()): Tem
   const jy = (opts.jitter * VIEW_H) / plotHeight(layout.compact);
   const sizes = kind === 'bubble' ? all.map((m) => m.v[2]) : [];
   const sizeRange: [number, number] = sizes.length ? [minOf(sizes), maxOf(sizes)] : [0, 0];
+  // Hexbin (scatter): every reading, not just the dots that would be drawn, counted into hexagons.
+  const density = densityOptions(ctx.raw);
+  const hex =
+    kind === 'scatter' && density.density === 'hexbin'
+      ? hexbinLayer(
+          groups.map(({ s, samples, pairs }) => ({
+            index: s.index,
+            color: byTime ? s.color : seriesColor(s, offset),
+            points: (pairs ?? samples).map((m) => ({
+              x: scales.x(m.v[0]),
+              y: scales.y(m.v[1]),
+              v: [m.v[0], m.v[1]] as const,
+            })),
+          })),
+          density.hexSize,
+          width,
+          plotHeight(layout.compact),
+        )
+      : undefined;
   const marks: Mark[] = groups.flatMap(({ s, samples }) => {
     const color = byTime ? s.color : seriesColor(s, offset);
     return samples.map((m) => ({
@@ -413,6 +460,19 @@ export function renderXY(ctx: ChartContext, kind: XYKind, now = Date.now()): Tem
       d: kind === 'bubble' ? bubbleDiameter(m.v[2], sizeRange, opts.minSize, opts.maxSize) : undefined,
     }));
   });
+  // Connected scatter: each series' dots joined in time order (against an entity; against time a
+  // line chart already does it).
+  const joined =
+    fitting && !hex && connectOptions(ctx.raw).connect
+      ? groups.map(({ s }) => {
+          const own = marks.filter((m) => m.series === s);
+          return {
+            index: s.index,
+            color: own[0]?.color ?? seriesColor(s, offset),
+            pts: own.map((m) => [m.x, m.y] as const),
+          };
+        })
+      : undefined;
   const fits: SeriesFit[] =
     fitting && opts.fit === 'linear'
       ? groups.flatMap(({ s, pairs }) => {
@@ -447,16 +507,20 @@ export function renderXY(ctx: ChartContext, kind: XYKind, now = Date.now()): Tem
             (m) =>
               svg`<path class="bubble" d=${dotsPath([[m.x, m.y]])} stroke=${m.color} style="stroke-width:${m.d}px"></path>`,
           )}`
-      : svg`${groups.map(({ s }) => {
-          const own = marks.filter((m) => m.series === s);
-          return own.length
-            ? svg`<path class="dots" data-series=${s.index} d=${dotsPath(own.map((m) => [m.x, m.y]))}
+      : joined
+        ? svg`${connectLines(joined, opts.dotSize)}${fitLines}`
+        : svg`${groups.map(({ s }) => {
+            const own = marks.filter((m) => m.series === s);
+            return own.length
+              ? svg`<path class="dots" data-series=${s.index} d=${dotsPath(own.map((m) => [m.x, m.y]))}
                 stroke=${own[0].color} style="stroke-width:${opts.dotSize}px"></path>`
-            : nothing;
-        })}${fitLines}`;
+              : nothing;
+          })}${fitLines}`;
   const tooltip = tooltipEnabled(ctx.raw);
   const picked = tooltip ? pickedIndex(ctx.host) : undefined;
-  const mark = picked !== undefined ? marks[picked] : undefined;
+  const mark = !hex && picked !== undefined ? marks[picked] : undefined;
+  const hexTip =
+    hex && picked !== undefined ? hexTooltip(hex, picked, frame, byTime, ctx, width, layout.compact) : nothing;
   const label = [
     localize(ctx.hass, 'chart_aria', {
       style: localize(ctx.hass, `editor_style_${kind}`),
@@ -471,27 +535,32 @@ export function renderXY(ctx: ChartContext, kind: XYKind, now = Date.now()): Tem
     html`${chartArea({
       axes,
       ctx,
-      content,
+      content: hex ? svg`${hex.content}${fitLines}` : content,
       label,
       xLabel,
       overlay: html`${layout.header === 'over' ? headerOver(header) : nothing}
+      ${joined && connectOptions(ctx.raw).arrows ? connectArrows(joined, width, plotHeight(layout.compact)) : nothing}
       ${rings.length ? html`<div class="fit-now-layer" aria-hidden="true">${rings}</div>` : nothing}
-      ${mark ? markTooltip(mark, frame, kind, against, ctx, width) : nothing}`,
+      ${quads ? quadrantLayer(quads, qx === undefined ? undefined : scales.x(qx) / VIEW_W, qy === undefined ? undefined : scales.y(qy) / VIEW_H) : nothing}
+      ${mark ? markTooltip(mark, frame, kind, against, ctx, width) : nothing} ${hexTip}`,
       hover: tooltip
         ? pickHandlers(ctx, (fx, fy, w, h) =>
-            nearestPoint(
-              marks.map((m) => [m.x, m.y] as const),
-              fx,
-              fy,
-              w,
-              h,
-              reach,
-            ),
+            hex
+              ? hex.pick(fx, fy)
+              : nearestPoint(
+                  marks.map((m) => [m.x, m.y] as const),
+                  fx,
+                  fy,
+                  w,
+                  h,
+                  reach,
+                ),
           )
         : undefined,
     })}
     ${kind === 'bubble' ? sizeLegend(frame.series[2], sizeRange, opts, ctx.hass) : nothing}
-    ${fits.length ? fitLegend(fits, xSeries, ctx.hass) : nothing}`,
+    ${fits.length ? fitLegend(fits, xSeries, ctx.hass) : nothing}
+    ${hex ? hexLegend(hex.bins[0]?.color ?? 'var(--primary-color)', localize(ctx.hass, 'scatter_hexbin_fewer'), localize(ctx.hass, 'scatter_hexbin_more')) : nothing}`,
   );
 }
 
@@ -512,6 +581,47 @@ function markTooltip(m: Mark, frame: HistoryFrame, kind: XYKind, against: Agains
   });
 }
 
+/** The hexagon under the pointer: how many readings, and the range of each across them. */
+function hexTooltip(
+  hex: HexLayer,
+  i: number,
+  frame: HistoryFrame,
+  byTime: boolean,
+  ctx: ChartContext,
+  width: number,
+  compact: boolean,
+) {
+  const b = hex.bins[i];
+  if (!b) return nothing;
+  const range = (lo: string, hi: string) =>
+    lo === hi ? lo : localize(ctx.hass, 'scatter_hexbin_range', { from: lo, to: hi });
+  const ySeries = frame.series.find((s) => s.index === b.series) ?? frame.series[frame.series.length - 1];
+  const across = byTime
+    ? {
+        name: localize(ctx.hass, 'scatter_hexbin_when'),
+        value: range(formatDateTime(b.x[0], ctx.hass), formatDateTime(b.x[1], ctx.hass)),
+      }
+    : {
+        name: frame.series[0].entity.name,
+        value: range(valueText(b.x[0], frame.series[0], ctx.hass), valueText(b.x[1], frame.series[0], ctx.hass)),
+      };
+  return pickTooltip({
+    x: b.cx / width,
+    y: b.cy / plotHeight(compact),
+    plotWidth: width,
+    title: localize(ctx.hass, 'scatter_hexbin_readings', { count: formatNumber(b.count, 0, ctx.hass) }),
+    dot: b.color,
+    rows: [
+      across,
+      {
+        color: b.color,
+        name: ySeries.entity.name,
+        value: range(valueText(b.y[0], ySeries, ctx.hass), valueText(b.y[1], ySeries, ctx.hass)),
+      },
+    ],
+  });
+}
+
 const pctOf = (n: number) => `${Math.round(n * 10000) / 100}%`;
 
 /** Under a bubble chart: the smallest and largest bubble, with the readings they stand for. */
@@ -529,10 +639,13 @@ function sizeLegend(s: ChartSeries, [lo, hi]: [number, number], opts: XYOptions,
 
 export const xyStyles = css`
   ${frameStyles}
+  ${connectStyles}
   ${gridStyles}
   ${tooltipStyles}
+  ${quadrantStyles}
   ${layoutStyles}
   ${pickStyles}
+  ${hexStyles}
   .plot .dots,
   .plot .bubble {
     fill: none;
@@ -694,10 +807,15 @@ const FIELDS: Record<XYKind, FieldBinding[]> = {
     ...HISTORY_FIELDS,
     { name: 'against', path: ['against'], default: 'entity' },
     { name: 'dot_size', path: ['dot_size'], default: DEFAULT_DOT_SIZE },
+    { name: 'scatter_density', path: ['density'], default: 'none' },
+    { name: 'scatter_hex_size', path: ['hex_size'], default: DEFAULT_HEX_SIZE },
     { name: 'jitter', path: ['jitter'], default: 0 },
     { name: 'scatter_fit', path: ['fit'], default: 'none' },
     { name: 'scatter_now_point', path: ['now_point'], default: false },
+    { name: 'scatter_connect', path: ['connect'], default: false },
+    { name: 'scatter_connect_arrows', path: ['arrows'], default: false },
     ...X_RANGE_FIELDS,
+    ...QUADRANT_FIELDS,
     ...XY_AXES_FIELDS,
     ...LAYOUT_FIELDS,
   ],
@@ -729,11 +847,27 @@ export function xyEditor(kind: XYKind) {
                 { name: 'jitter', selector: px(JITTER_LIMITS[0], JITTER_LIMITS[1]) },
               ],
             },
+            {
+              type: 'grid',
+              name: '',
+              schema: [
+                { name: 'scatter_density', selector: choice(ctx.hass, 'scatter_density', DENSITY) },
+                { name: 'scatter_hex_size', selector: px(HEX_LIMITS[0], HEX_LIMITS[1]) },
+              ],
+            },
             ...(byTime
               ? []
               : [
                   { name: 'scatter_fit', selector: choice(ctx.hass, 'scatter_fit', FIT) },
                   { name: 'scatter_now_point', selector: { boolean: {} } },
+                  {
+                    type: 'grid',
+                    name: '',
+                    schema: [
+                      { name: 'scatter_connect', selector: { boolean: {} } },
+                      { name: 'scatter_connect_arrows', selector: { boolean: {} } },
+                    ],
+                  },
                 ]),
           ]
         : [
@@ -748,6 +882,7 @@ export function xyEditor(kind: XYKind) {
             { name: 'jitter', selector: px(JITTER_LIMITS[0], JITTER_LIMITS[1]) },
           ]),
       ...(byTime ? [] : X_RANGE_SCHEMA),
+      ...(kind === 'scatter' && !byTime ? QUADRANT_SCHEMA : []),
       ...xyAxesSchema(ctx.hass),
       ...layoutSchema(ctx.hass, false),
     ]);

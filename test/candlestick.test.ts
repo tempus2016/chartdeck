@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../src/chartdeck-card';
 import { candleExtent, historyCandles, statisticsCandles, underValues } from '../src/chart/candles';
-import { candlePeriod, candleQuery, periodTitle } from '../src/styles/candlestick';
+import { candlePeriod, candleQuery, ohlcPath, periodTitle } from '../src/styles/candlestick';
 import type { CardConfig, HomeAssistant } from '../src/types';
 import { makeHass } from './helpers/hass';
 
@@ -75,6 +75,12 @@ describe('candle maths', () => {
     expect(candleQuery('week', zone, 'Europe/London').period).toBe('day');
     expect(candleQuery('month', zone, 'America/New_York').period).toBe('hour');
     expect(candleQuery('day', zone, undefined).types).toEqual(['mean', 'min', 'max', 'state']);
+  });
+
+  it('draws an OHLC bar as a high-low line with the open ticked left and the close right', () => {
+    expect(ohlcPath(50, 4, { open: 30, high: 10, low: 80, close: 20 })).toBe('M50 10V80M46 30H50M50 20H54');
+    // A period that closed where it opened: both ticks at the same height, still drawn.
+    expect(ohlcPath(10.123, 2.5, { open: 5, high: 5, low: 5, close: 5 })).toBe('M10.12 5V5M7.62 5H10.12M10.12 5H12.62');
   });
 
   it('defaults to the last 14 days, keeping what the card sets', () => {
@@ -182,6 +188,20 @@ describe('candlestick chart', () => {
     expect(q(card, 'svg.plot')!.getAttribute('aria-label')).toBe('Candlestick chart of Price');
   });
 
+  it('draws OHLC bars in place of candles, in the same colours', async () => {
+    const card = await mount({ body: 'ohlc' } as Partial<CardConfig>);
+    const candles = qa(card, 'g.candle');
+    expect(candles.length).toBeGreaterThanOrEqual(14);
+    expect(q(card, 'g.candle rect')).toBeNull();
+    expect(q(card, 'g.candle line.wick')).toBeNull();
+    const up = q(card, 'g.candle.up path.ohlc')!;
+    const down = q(card, 'g.candle.down path.ohlc')!;
+    expect(up.getAttribute('stroke')).toContain('--success-color');
+    expect(down.getAttribute('stroke')).toContain('--error-color');
+    expect(up.getAttribute('d')).toMatch(/^M[\d.]+ [\d.-]+V[\d.-]+M[\d.]+ [\d.-]+H[\d.]+M[\d.]+ [\d.-]+H[\d.]+$/);
+    expect(candles[0].getAttribute('data-index')).toBe('0');
+  });
+
   it('draws the other entities underneath as columns or a line, in their own colours', async () => {
     const card = await mount({
       entities: ['sensor.price', 'sensor.usage'],
@@ -252,7 +272,8 @@ describe('candlestick chart', () => {
     expect(set({ down_color: '' })).toThrow(/down_color/);
     expect(set({ group_by: 'year' })).toThrow(/group_by/);
     expect(set({ period: { last: 0 } })).toThrow(/period/);
-    expect(set({ group_by: 'week', underneath: 'line', up_color: '#0f0' })).not.toThrow();
+    expect(set({ body: 'bar' })).toThrow(/"body" must be one of: candle, ohlc/);
+    expect(set({ group_by: 'week', underneath: 'line', up_color: '#0f0', body: 'ohlc' })).not.toThrow();
   });
 });
 
@@ -277,6 +298,7 @@ describe('candlestick editor', () => {
       source: 'statistics',
       candle_by: 'day',
       under_aggregate: 'mean',
+      candle_body: 'candle',
       up_color: 'green',
       down_color: 'red',
       underneath: 'columns',
@@ -292,6 +314,7 @@ describe('candlestick editor', () => {
             ...(form.data as object),
             period_last: 30,
             candle_by: 'week',
+            candle_body: 'ohlc',
             underneath: 'line',
             down_color: 'amber',
           },
@@ -302,6 +325,7 @@ describe('candlestick editor', () => {
       ...raw,
       period: { last: 30 },
       group_by: 'week',
+      body: 'ohlc',
       underneath: 'line',
       down_color: 'amber',
     });

@@ -1,4 +1,5 @@
 import { assertSafeColors } from './bands';
+import { ETA_STYLES, parseEtaOptions } from './eta';
 import { normalizeRule } from './fill';
 import { formulaEntities, readFormula } from './formula';
 import { DEFAULT_ANGLES, parseGaugeOptions } from './gauge';
@@ -144,6 +145,12 @@ export function mergeEntity(raw: string | EntityConfig, card: EntityOptions, ind
   // Gauge options are the card's alone: every gauge on a card is drawn the same way. Only the
   // gauge styles read them: other styles (rings, pie…) give center and the angles their own meaning.
   if (DEFAULT_ANGLES[(card as CardConfig).style ?? 'bar']) merged.gauge = parseGaugeOptions(card as CardConfig);
+  // Time to full / empty is the card's too, and only the value styles show it.
+  delete merged.eta;
+  if (ETA_STYLES.includes((card as CardConfig).style ?? 'bar')) {
+    const eta = parseEtaOptions((card as CardConfig).eta);
+    if (eta) merged.eta = eta;
+  }
   return merged;
 }
 

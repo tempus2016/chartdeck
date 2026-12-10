@@ -1,3 +1,4 @@
+import type { EtaOptions } from './eta';
 import type { GaugeOptions } from './gauge';
 import type { Rule } from './fill';
 export type StyleName =
@@ -34,13 +35,17 @@ export type StyleName =
   | 'bullet'
   | 'lollipop'
   | 'waterfall'
+  | 'pareto'
   | 'slope'
+  | 'bump'
   | 'dumbbell'
   | 'range_area'
   | 'sparkline'
   | 'streamgraph'
+  | 'horizon'
   | 'candlestick'
   | 'violin'
+  | 'ridgeline'
   | 'beeswarm'
   | 'strip_plot'
   | 'sankey'
@@ -52,7 +57,9 @@ export type StyleName =
   | 'day_clock'
   | 'cycle_plot'
   | 'trend'
-  | 'duration_curve';
+  | 'duration_curve'
+  | 'diverging_bars'
+  | 'circle_packing';
 export const STYLE_NAMES: StyleName[] = [
   'bar',
   'thin',
@@ -87,13 +94,17 @@ export const STYLE_NAMES: StyleName[] = [
   'bullet',
   'lollipop',
   'waterfall',
+  'pareto',
   'slope',
+  'bump',
   'dumbbell',
   'range_area',
   'sparkline',
   'streamgraph',
+  'horizon',
   'candlestick',
   'violin',
+  'ridgeline',
   'beeswarm',
   'strip_plot',
   'sankey',
@@ -106,6 +117,8 @@ export const STYLE_NAMES: StyleName[] = [
   'cycle_plot',
   'trend',
   'duration_curve',
+  'diverging_bars',
+  'circle_packing',
 ];
 export type SortMode = 'none' | 'ascending' | 'descending';
 /** A number, or a string naming an entity whose state supplies the number. */
@@ -204,6 +217,8 @@ export interface MergedEntity extends EntityOptions {
   double_tap_action: ActionConfig;
   /** Ring, arc and needle: angles, centre text and tick labels (the card's). */
   gauge?: GaugeOptions;
+  /** Value styles: time to full / empty (the card's `eta`). */
+  eta?: EtaOptions;
 }
 export interface NormalizedConfig {
   title?: string;

@@ -36,16 +36,31 @@ import { localize } from '../localize';
 export const SHAPES = ['donut', 'pie'] as const;
 export const PIE_CENTER = ['total', 'none'] as const;
 export const PIE_COLOR_BY: ColorBy[] = ['series', 'bands', 'shades'];
+export const PIE_SWEEPS = ['full', 'half'] as const;
+export type PieSweep = (typeof PIE_SWEEPS)[number];
 
 /** Outer edge of the drawing in a 100 × 100 box. */
 const OUTER = 48;
 /** Width of a donut's ring. */
 const THICKNESS = 13;
 
+/** The angles (clockwise from 12 o'clock) the slices share: the whole turn, or 9 o'clock over the top to 3. */
+export function sweepRange(sweep: PieSweep): Arc {
+  return sweep === 'half' ? { start: -90, end: 90 } : { start: 0, end: 360 };
+}
+
+/**
+ * The drawing's viewBox height in the 100-wide box: a half sweep only needs the top half, plus room
+ * for the flat ends' stroke (a pie separator or a donut's butt end sits on the centre line).
+ */
+export function dialHeight(sweep: PieSweep): number {
+  return sweep === 'half' ? 52 : 100;
+}
+
 /** Where each part's slice runs, with room left for the gap and round ends. */
 export function sliceArcs(
   values: number[],
-  opts: { shape: 'donut' | 'pie'; gap: number; rounded: boolean },
+  opts: { shape: 'donut' | 'pie'; gap: number; rounded: boolean; sweep?: PieSweep },
 ): (Arc | undefined)[] {
   const fractions = shares(values);
   const drawn = fractions.filter((f) => f > 0).length;
@@ -56,7 +71,8 @@ export function sliceArcs(
     if (drawn > 1) cut += degreesFor(opts.gap, radius);
     if (opts.rounded) cut += degreesFor(THICKNESS, radius);
   }
-  return arcs(fractions).map((arc, i) => (fractions[i] > 0 ? shrink(arc, cut) : undefined));
+  const range = sweepRange(opts.sweep ?? 'full');
+  return arcs(fractions, range.start, range.end).map((arc, i) => (fractions[i] > 0 ? shrink(arc, cut) : undefined));
 }
 
 function gradient(id: string, color: string, inner: number): SVGTemplateResult {
@@ -69,6 +85,7 @@ function gradient(id: string, color: string, inner: number): SVGTemplateResult {
 function options(raw: CardConfig) {
   return {
     shape: (raw.shape as 'donut' | 'pie' | undefined) ?? 'donut',
+    sweep: (raw.sweep as PieSweep | undefined) ?? 'full',
     center: (raw.center as 'total' | 'none' | undefined) ?? 'total',
     colorBy: (raw.color_by as ColorBy | undefined) ?? 'series',
     shadeColor: (raw.shade_color as string | undefined) || 'primary',
@@ -91,6 +108,7 @@ function render(ctx: ChartContext) {
   const width = donut ? THICKNESS : OUTER;
   const inner = donut ? (OUTER - THICKNESS) / OUTER : 0;
   const drawn = sliceAt.filter(Boolean).length;
+  const half = o.sweep === 'half';
   // Energy dashboard totals with nothing in them: an empty ring would read as no data at all.
   if (drawn === 0 && isEnergyTotals(items)) {
     return html`<div class="chart-message">${localize(ctx.hass, 'energy_nothing_flowed')}</div>`;
@@ -121,10 +139,12 @@ function render(ctx: ChartContext) {
     </g>`;
   });
   // A pie's slices are parted by lines in the card's colour, so the gap is even all the way in.
+  // On a half pie the first slice starts at the flat edge, which needs no line.
+  const first = sliceAt.findIndex(Boolean);
   const separators =
     !donut && o.gap > 0 && drawn > 1
-      ? sliceAt.map((arc) =>
-          arc
+      ? sliceAt.map((arc, i) =>
+          arc && !(half && i === first)
             ? svg`<line class="separator" x1="50" y1="50" x2="50" y2=${50 - OUTER - 1}
                 stroke-width=${o.gap} style="--a:${arc.start.toFixed(3)}deg"></line>`
             : nothing,
@@ -132,7 +152,10 @@ function render(ctx: ChartContext) {
       : nothing;
   const track =
     drawn === 0
-      ? svg`<circle class="track" cx="50" cy="50" r=${radius} stroke-width=${width} fill="none"></circle>`
+      ? half
+        ? svg`<circle class="track half-track" cx="50" cy="50" r=${radius} stroke-width=${width} fill="none"
+            pathLength="360" style="--len:180"></circle>`
+        : svg`<circle class="track" cx="50" cy="50" r=${radius} stroke-width=${width} fill="none"></circle>`
       : nothing;
 
   const percents = apportion(values);
@@ -148,8 +171,8 @@ function render(ctx: ChartContext) {
     donut && o.center === 'total' && total ? centreText(total.text, '', o.centerLabel || sharedUnit(items)) : nothing;
 
   return html`<div class="parts">
-    <div class="dial">
-      <svg viewBox="0 0 100 100" role="img" aria-label=${partsLabel(ctx, 'editor_style_pie')}>
+    <div class="dial ${half ? 'half' : ''}">
+      <svg viewBox="0 0 100 ${dialHeight(o.sweep)}" role="img" aria-label=${partsLabel(ctx, 'editor_style_pie')}>
         ${defs}${track}${slices}${separators}
       </svg>
       ${centre}
@@ -160,6 +183,7 @@ function render(ctx: ChartContext) {
 
 const FIELDS: FieldBinding[] = [
   { name: 'shape', path: ['shape'], default: 'donut' },
+  { name: 'pie_sweep', path: ['sweep'], default: 'full' },
   { name: 'color_by', path: ['color_by'], default: 'series' },
   { name: 'center', path: ['center'], default: 'total' },
   { name: 'center_label', path: ['center_label'], default: '' },
@@ -178,6 +202,7 @@ export function pieEditor(ctx: ChartEditorContext) {
       name: '',
       schema: [
         { name: 'shape', selector: choice(ctx.hass, 'shape', SHAPES) },
+        { name: 'pie_sweep', selector: choice(ctx.hass, 'pie_sweep', PIE_SWEEPS) },
         { name: 'color_by', selector: choice(ctx.hass, 'color_by', PIE_COLOR_BY) },
         { name: 'center', selector: choice(ctx.hass, 'center', PIE_CENTER) },
         { name: 'center_label', selector: { text: {} } },
@@ -205,7 +230,8 @@ export const pie: ChartStyleModule = {
       stroke: var(--card-background-color, #fff);
       transform: rotate(var(--a));
       transform-box: view-box;
-      transform-origin: 50% 50%;
+      /* The circle's centre, not the box's middle: a half sweep's box is only 52 high. */
+      transform-origin: 50px 50px;
       transition: transform var(--cd-duration) var(--cd-easing);
     }
     :host(:not([ready])) .style-pie .separator {
@@ -213,6 +239,25 @@ export const pie: ChartStyleModule = {
     }
     :host([static]) .style-pie .separator {
       transition: none;
+    }
+    /* Half sweep: the top semicircle, about half the height, a little wider for the same card. */
+    .style-pie .dial.half {
+      width: 220px;
+      aspect-ratio: 100 / 52;
+    }
+    .style-pie .half-track {
+      stroke-dasharray: 180 360;
+      transform: rotate(-180deg);
+      transform-box: view-box;
+      transform-origin: 50px 50px;
+    }
+    /* The total sits on the flat edge, inside the arch. */
+    .style-pie .dial.half .centre {
+      justify-content: flex-end;
+      padding-bottom: 2px;
+    }
+    .style-pie .dial.half .centre-value {
+      font-size: 24px;
     }
   `,
   thumbnail: () => svg`
@@ -225,6 +270,7 @@ export const pie: ChartStyleModule = {
   validate(raw: CardConfig) {
     checkChoice(raw, 'shape', SHAPES);
     checkChoice(raw, 'center', PIE_CENTER);
+    checkChoice(raw, 'sweep', PIE_SWEEPS);
     checkChoice(raw, 'color_by', PIE_COLOR_BY);
     checkNumber(raw, 'gap', 0, 10);
     checkBoolean(raw, 'rounded');

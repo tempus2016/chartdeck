@@ -102,6 +102,13 @@ This page is the summary. What changed in each version is on the [releases page]
 | Duration curve | How long a sensor spent above each value, such as solar output | 2.4 |
 | Time in each state | How many hours a day each entity spent heating, on or away | 2.4 |
 | More chart extras | A goal to pace against, the usual range for the time of day and calendar events on the line chart; a fit line, slope and R² on the scatter chart; what energy cost, with tariffs; series worked out from a formula, rolling averages, text states as numbers; a table view, summaries for screen readers, reading values from the keyboard and opening History at a point | 2.4 |
+| Horizon | Many rows of history in little height, shaded above and below a baseline | 2.7 |
+| Ridgeline | How readings spread, one ridge per day, week, month or entity | 2.7 |
+| Bump | Who ranked first each day, and who moved up or down | 2.7 |
+| Pareto | The few that make up most of a total, such as standby power | 2.7 |
+| Diverging bars | Each value above or below a centre such as a set point, or two sides as a pyramid | 2.7 |
+| Circle packing | Power use by floor or room as circles sized by their value | 2.7 |
+| Scatter, pie, candlestick and gauge extras | Joined dots with arrows, named quadrants and hexagons for many readings on the scatter chart; half pies and donuts; OHLC bars; time to full or empty on the gauges | 2.7 |
 
 A Chartdeck badge (`custom:chartdeck-badge`, 2.2) puts one entity in the badge row of a
 Sections view as a value, sparkline, ring or thin bar, with the card's colour bands and limits.

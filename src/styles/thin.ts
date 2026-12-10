@@ -1,6 +1,7 @@
 import { css, html, nothing } from 'lit';
 import type { ValueStyleModule } from './index';
 import { iconOverride } from '../resolve';
+import { etaLine } from '../eta';
 
 /** Thin bar: name and value above an 8 px track. */
 export const thin: ValueStyleModule = {
@@ -45,6 +46,9 @@ export const thin: ValueStyleModule = {
       font-size: 13px;
       color: var(--secondary-text-color);
     }
+    .style-thin .body .eta {
+      margin-top: 6px;
+    }
     .style-thin .track {
       position: relative;
       height: 8px;
@@ -75,7 +79,7 @@ export const thin: ValueStyleModule = {
       transition: left var(--cd-duration) var(--cd-easing);
     }
   `,
-  render(e, { show, hass }) {
+  render(e, { show, hass, eta }) {
     // An unavailable or missing sensor always says so, even with the value hidden.
     const value = show.value || !e.available;
     return html`
@@ -102,6 +106,7 @@ export const thin: ValueStyleModule = {
           <div class="fill"></div>
           ${show.target && e.targetPosition !== null && e.available ? html`<div class="target"></div>` : nothing}
         </div>
+        ${etaLine(eta)}
       </div>
     `;
   },

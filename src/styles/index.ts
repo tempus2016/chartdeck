@@ -1,5 +1,6 @@
 import type { CSSResult, SVGTemplateResult, TemplateResult } from 'lit';
 import type { FieldBinding } from '../editor/schemas';
+import type { EtaView } from '../eta';
 import type { ResolvedEntity } from '../resolve';
 import type { CardConfig, HomeAssistant, NormalizedConfig, ShowOptions, StyleName } from '../types';
 import { area } from './area';
@@ -33,13 +34,17 @@ import { groupedBars } from './grouped-bars';
 import { bullet } from './bullet';
 import { lollipop } from './lollipop';
 import { waterfall } from './waterfall';
+import { paretoChart } from './pareto';
 import { slope } from './slope';
+import { bump } from './bump';
 import { dumbbell } from './dumbbell';
 import { rangeArea } from './range-area';
 import { sparklineStyle } from './sparkline';
 import { streamgraph } from './streamgraph';
+import { horizon } from './horizon';
 import { candlestick } from './candlestick';
 import { violin } from './violin';
+import { ridgeline } from './ridgeline';
 import { beeswarm } from './beeswarm';
 import { stripPlot } from './strip-plot';
 import { sankey } from './sankey';
@@ -52,12 +57,16 @@ import { day_clock } from './day-clock';
 import { cyclePlot } from './cycle-plot';
 import { trend } from './trend';
 import { durationCurve } from './duration-curve';
+import { divergingBars } from './diverging-bars';
+import { circlePacking } from './circle-packing';
 
 export interface RenderContext {
   show: ShowOptions;
   hass: HomeAssistant;
   /** Ask the card to draw again, for a value style that loads something (the gauges' ghost). */
   requestUpdate?(): void;
+  /** Time to full / empty, when the card asks for it and the value is heading somewhere. */
+  eta?: EtaView | null;
 }
 
 /** Where a style sits in the editor's style picker. */
@@ -125,7 +134,7 @@ export interface ChartStyleModule {
    * Options this style reads from each entity (a series colour, a group…), shown in that entity's
    * options in the editor. `config` is the card's, for fields whose default follows a card option.
    */
-  entityFields?(hass: HomeAssistant | undefined, config: CardConfig): EntityFields;
+  entityFields?(hass: HomeAssistant | undefined, config: CardConfig): EntityFields | undefined;
   /** Entity ids, other than the card's own, whose changes should redraw it. */
   watch?(raw: CardConfig): string[];
   /** Called when the card leaves the page: stop subscriptions and timers. */
@@ -178,13 +187,17 @@ export const STYLES: Record<StyleName, StyleModule> = {
   bullet,
   lollipop,
   waterfall,
+  pareto: paretoChart,
   slope,
+  bump,
   dumbbell,
   range_area: rangeArea,
   sparkline: sparklineStyle,
   streamgraph,
+  horizon,
   candlestick,
   violin,
+  ridgeline,
   beeswarm,
   strip_plot: stripPlot,
   sankey,
@@ -197,4 +210,6 @@ export const STYLES: Record<StyleName, StyleModule> = {
   cycle_plot: cyclePlot,
   trend,
   duration_curve: durationCurve,
+  diverging_bars: divergingBars,
+  circle_packing: circlePacking,
 };

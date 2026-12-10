@@ -19,7 +19,7 @@ for (const tag of [
 }
 await import('../src/chartdeck-card');
 await import('../src/editor/chartdeck-card-editor');
-const { pie, sliceArcs } = await import('../src/styles/pie');
+const { pie, sliceArcs, sweepRange, dialHeight } = await import('../src/styles/pie');
 
 type Card = HTMLElement & { setConfig(c: CardConfig): void; hass?: HomeAssistant; updateComplete: Promise<boolean> };
 
@@ -71,6 +71,27 @@ describe('slice maths', () => {
   it('leaves a single donut slice whole unless it is rounded', () => {
     expect(sliceArcs([5], { shape: 'donut', gap: 4, rounded: false })[0]).toEqual({ start: 0, end: 360 });
     expect(sliceArcs([5], { shape: 'donut', gap: 4, rounded: true })[0]!.end).toBeLessThan(360);
+  });
+});
+
+describe('half sweep maths', () => {
+  it("runs a half sweep from 9 o'clock over the top to 3 o'clock", () => {
+    expect(sweepRange('full')).toEqual({ start: 0, end: 360 });
+    expect(sweepRange('half')).toEqual({ start: -90, end: 90 });
+    const [a, b] = sliceArcs([1, 3], { shape: 'pie', gap: 0, rounded: false, sweep: 'half' });
+    expect(a).toEqual({ start: -90, end: -45 });
+    expect(b).toEqual({ start: -45, end: 90 });
+  });
+
+  it('keeps gaps and round ends inside the half', () => {
+    const arcs = sliceArcs([1, 1], { shape: 'donut', gap: 2, rounded: true, sweep: 'half' });
+    expect(arcs[0]!.start).toBeGreaterThan(-90);
+    expect(arcs[1]!.end).toBeLessThan(90);
+  });
+
+  it('crops the drawing to the top half', () => {
+    expect(dialHeight('full')).toBe(100);
+    expect(dialHeight('half')).toBe(52);
   });
 });
 
@@ -161,6 +182,35 @@ describe('pie and donut', () => {
     expect((fired.mock.calls[0][0] as CustomEvent).detail.config.entity).toBe('sensor.ev');
   });
 
+  it('draws a half donut, about half the height, with the total on the flat edge', async () => {
+    const root = await mount({ sweep: 'half' });
+    expect(root.querySelector('.dial')!.classList.contains('half')).toBe(true);
+    expect(root.querySelector('svg[role="img"]')!.getAttribute('viewBox')).toBe('0 0 100 52');
+    expect(root.querySelectorAll('g.entity.slice')).toHaveLength(3);
+    // The first slice starts just past 9 o'clock (its gap taken off), which is -180° from 3 o'clock.
+    const turn = parseFloat(/--a:(-?[\d.]+)deg/.exec(root.querySelector('circle.seg')!.getAttribute('style')!)![1]);
+    expect(turn).toBeGreaterThanOrEqual(-180);
+    expect(turn).toBeLessThan(-170);
+    expect(root.querySelector('.centre-value')!.textContent).toBe('17.7');
+    expect(root.querySelectorAll('.part-row')).toHaveLength(3);
+    // The full circle is unchanged.
+    const full = await mount({});
+    expect(full.querySelector('.dial')!.classList.contains('half')).toBe(false);
+    expect(full.querySelector('svg[role="img"]')!.getAttribute('viewBox')).toBe('0 0 100 100');
+  });
+
+  it("leaves out the separator on a half pie's flat edge", async () => {
+    const root = await mount({ shape: 'pie', sweep: 'half', gap: 3 });
+    expect(root.querySelectorAll('line.separator')).toHaveLength(2);
+    expect(root.querySelector('.centre')).toBeNull();
+  });
+
+  it('draws an empty half track when nothing can be drawn', async () => {
+    const root = await mount({ sweep: 'half', entities: ['sensor.off', 'sensor.gone'] });
+    expect(root.querySelector('circle.track.half-track')).not.toBeNull();
+    expect(root.querySelector('g.entity.slice')).toBeNull();
+  });
+
   it('checks its options', () => {
     const v = (o: Record<string, unknown>) => () => pie.validate!({ type: 'x', ...o } as CardConfig);
     expect(v({ shape: 'donut', center: 'total', color_by: 'shades', gap: 4, rounded: true })).not.toThrow();
@@ -170,6 +220,8 @@ describe('pie and donut', () => {
     expect(v({ gap: 20 })).toThrow(/gap/);
     expect(v({ gradient: 1 })).toThrow(/gradient/);
     expect(v({ shade_color: 3 })).toThrow(/shade_color/);
+    expect(v({ sweep: 'half' })).not.toThrow();
+    expect(v({ sweep: 'quarter' })).toThrow('"sweep" must be one of: full, half');
     const card = document.createElement('chartdeck-card') as Card;
     expect(() => card.setConfig({ type: 'x', style: 'pie', shape: 'x' } as CardConfig)).toThrow(/shape/);
   });
@@ -201,6 +253,7 @@ describe('pie editor', () => {
     expect(names).toEqual([
       'source',
       'shape',
+      'pie_sweep',
       'color_by',
       'center',
       'center_label',
@@ -210,10 +263,12 @@ describe('pie editor', () => {
       'gradient',
       'show_percent',
     ]);
-    expect(form.data).toMatchObject({ shape: 'donut', gap: 2, show_percent: true });
+    expect(form.data).toMatchObject({ shape: 'donut', pie_sweep: 'full', gap: 2, show_percent: true });
     const changed = vi.fn();
     ed.addEventListener('config-changed', changed);
     form.dispatchEvent(new CustomEvent('value-changed', { detail: { value: { ...form.data, shape: 'pie' } } }));
     expect((changed.mock.calls[0][0] as CustomEvent).detail.config.shape).toBe('pie');
+    form.dispatchEvent(new CustomEvent('value-changed', { detail: { value: { ...form.data, pie_sweep: 'half' } } }));
+    expect((changed.mock.calls[1][0] as CustomEvent).detail.config.sweep).toBe('half');
   });
 });
