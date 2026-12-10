@@ -34,6 +34,7 @@ import { bullet } from './bullet';
 import { lollipop } from './lollipop';
 import { waterfall } from './waterfall';
 import { slope } from './slope';
+import { bump } from './bump';
 import { dumbbell } from './dumbbell';
 import { rangeArea } from './range-area';
 import { sparklineStyle } from './sparkline';
@@ -179,6 +180,7 @@ export const STYLES: Record<StyleName, StyleModule> = {
   lollipop,
   waterfall,
   slope,
+  bump,
   dumbbell,
   range_area: rangeArea,
   sparkline: sparklineStyle,
