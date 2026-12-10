@@ -294,6 +294,8 @@
   "editor_against_time": "সময়",
   "editor_dot_size": "বিন্দুর আকার (px)",
   "editor_jitter": "জিটার (px)",
+  "editor_scatter_connect": "সময়ের ক্রমে বিন্দুগুলো যুক্ত করুন",
+  "editor_scatter_connect_arrows": "দিক দেখানো তীর",
   "editor_min_size": "সবচেয়ে ছোট বাবল (px)",
   "editor_max_size": "সবচেয়ে বড় বাবল (px)",
   "editor_dot_color": "বিন্দুর রং",

@@ -294,6 +294,8 @@
   "editor_against_time": "Le temps",
   "editor_dot_size": "Taille des points (px)",
   "editor_jitter": "Dispersion (px)",
+  "editor_scatter_connect": "Relier les points dans l'ordre du temps",
+  "editor_scatter_connect_arrows": "Flèches indiquant le sens",
   "editor_min_size": "Plus petite bulle (px)",
   "editor_max_size": "Plus grande bulle (px)",
   "editor_dot_color": "Couleur des points",

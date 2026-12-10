@@ -294,6 +294,8 @@
   "editor_against_time": "Thời gian",
   "editor_dot_size": "Kích thước chấm (px)",
   "editor_jitter": "Độ phân tán ngẫu nhiên (px)",
+  "editor_scatter_connect": "Nối các điểm theo thứ tự thời gian",
+  "editor_scatter_connect_arrows": "Mũi tên chỉ hướng",
   "editor_min_size": "Bong bóng nhỏ nhất (px)",
   "editor_max_size": "Bong bóng lớn nhất (px)",
   "editor_dot_color": "Màu chấm",

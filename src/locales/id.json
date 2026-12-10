@@ -294,6 +294,8 @@
   "editor_against_time": "Waktu",
   "editor_dot_size": "Ukuran titik (px)",
   "editor_jitter": "Sebaran acak (px)",
+  "editor_scatter_connect": "Hubungkan titik menurut urutan waktu",
+  "editor_scatter_connect_arrows": "Panah penunjuk arah",
   "editor_min_size": "Gelembung terkecil (px)",
   "editor_max_size": "Gelembung terbesar (px)",
   "editor_dot_color": "Warna titik",

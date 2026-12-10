@@ -294,6 +294,8 @@
   "editor_against_time": "時間",
   "editor_dot_size": "點大小（px）",
   "editor_jitter": "抖動（px）",
+  "editor_scatter_connect": "依時間順序連接各點",
+  "editor_scatter_connect_arrows": "顯示方向的箭頭",
   "editor_min_size": "最小泡泡（px）",
   "editor_max_size": "最大泡泡（px）",
   "editor_dot_color": "點顏色",

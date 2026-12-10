@@ -294,6 +294,8 @@
   "editor_against_time": "Czas",
   "editor_dot_size": "Rozmiar punktu (px)",
   "editor_jitter": "Rozrzut (px)",
+  "editor_scatter_connect": "Połącz punkty w kolejności czasu",
+  "editor_scatter_connect_arrows": "Strzałki pokazujące kierunek",
   "editor_min_size": "Najmniejszy bąbel (px)",
   "editor_max_size": "Największy bąbel (px)",
   "editor_dot_color": "Kolor punktów",

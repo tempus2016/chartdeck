@@ -294,6 +294,8 @@
   "editor_against_time": "Время",
   "editor_dot_size": "Размер точки (px)",
   "editor_jitter": "Разброс (px)",
+  "editor_scatter_connect": "Соединить точки по времени",
+  "editor_scatter_connect_arrows": "Стрелки показывают направление",
   "editor_min_size": "Наименьший пузырёк (px)",
   "editor_max_size": "Наибольший пузырёк (px)",
   "editor_dot_color": "Цвет точек",

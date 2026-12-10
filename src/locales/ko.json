@@ -294,6 +294,8 @@
   "editor_against_time": "시간",
   "editor_dot_size": "점 크기 (px)",
   "editor_jitter": "지터 (px)",
+  "editor_scatter_connect": "점을 시간 순서로 연결",
+  "editor_scatter_connect_arrows": "방향을 보여 주는 화살표",
   "editor_min_size": "최소 버블 (px)",
   "editor_max_size": "최대 버블 (px)",
   "editor_dot_color": "점 색상",

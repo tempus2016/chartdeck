@@ -294,6 +294,8 @@
   "editor_against_time": "وقت",
   "editor_dot_size": "نقطے کا سائز (px)",
   "editor_jitter": "جٹر (px)",
+  "editor_scatter_connect": "نقطوں کو وقت کی ترتیب سے جوڑیں",
+  "editor_scatter_connect_arrows": "سمت دکھانے والے تیر",
   "editor_min_size": "سب سے چھوٹا بلبلہ (px)",
   "editor_max_size": "سب سے بڑا بلبلہ (px)",
   "editor_dot_color": "نقطے کا رنگ",

@@ -294,6 +294,8 @@
   "editor_against_time": "時間",
   "editor_dot_size": "点のサイズ（px）",
   "editor_jitter": "ジッター（px）",
+  "editor_scatter_connect": "点を時間順につなぐ",
+  "editor_scatter_connect_arrows": "向きを示す矢印",
   "editor_min_size": "最小バブル（px）",
   "editor_max_size": "最大バブル（px）",
   "editor_dot_color": "点の色",

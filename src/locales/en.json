@@ -294,6 +294,8 @@
   "editor_against_time": "Time",
   "editor_dot_size": "Dot size (px)",
   "editor_jitter": "Jitter (px)",
+  "editor_scatter_connect": "Join the dots in time order",
+  "editor_scatter_connect_arrows": "Arrows showing the way",
   "editor_min_size": "Smallest bubble (px)",
   "editor_max_size": "Largest bubble (px)",
   "editor_dot_color": "Dot colour",

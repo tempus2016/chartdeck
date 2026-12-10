@@ -294,6 +294,8 @@
   "editor_against_time": "Zeit",
   "editor_dot_size": "Punktgröße (px)",
   "editor_jitter": "Streuung (px)",
+  "editor_scatter_connect": "Punkte in zeitlicher Reihenfolge verbinden",
+  "editor_scatter_connect_arrows": "Pfeile zeigen die Richtung",
   "editor_min_size": "Kleinste Blase (px)",
   "editor_max_size": "Größte Blase (px)",
   "editor_dot_color": "Punktfarbe",
