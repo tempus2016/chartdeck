@@ -57,6 +57,7 @@ import { cyclePlot } from './cycle-plot';
 import { trend } from './trend';
 import { durationCurve } from './duration-curve';
 import { divergingBars } from './diverging-bars';
+import { circlePacking } from './circle-packing';
 
 export interface RenderContext {
   show: ShowOptions;
@@ -207,4 +208,5 @@ export const STYLES: Record<StyleName, StyleModule> = {
   trend,
   duration_curve: durationCurve,
   diverging_bars: divergingBars,
+  circle_packing: circlePacking,
 };
