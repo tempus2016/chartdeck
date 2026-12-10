@@ -173,6 +173,13 @@ describe('connected scatter chart', () => {
     expect(q(card, '.connect-arrows')!.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('gives way to hexagons, which already show where the readings sit', async () => {
+    const card = await mount({ connect: true, arrows: true, density: 'hexbin' });
+    expect(qa(card, 'path.hexbin').length).toBeGreaterThan(0);
+    expect(q(card, 'g.connect')).toBeNull();
+    expect(q(card, '.connect-arrow')).toBeNull();
+  });
+
   it('leaves plain dots against time, and copes with one reading or none', async () => {
     const time = await mount({ connect: true, against: 'time', entities: ['sensor.out'] });
     expect(q(time, 'g.connect')).toBeNull();

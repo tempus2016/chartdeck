@@ -450,6 +450,36 @@ describe('eta on the card', () => {
     expect(tile.getAttribute('style')).toContain('--c-start');
   });
 
+  it('redraws once a minute while a line shows, and stops when the card leaves', async () => {
+    const hass = recorder(states, history);
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(NOW);
+    try {
+      const card = await mountCard({ style: 'bar', eta: true, entities: ['sensor.up'] }, hass);
+      await vi.waitFor(() => expect(qa(card, '.eta')).toHaveLength(1));
+      expect(vi.getTimerCount()).toBe(1);
+      const redraw = vi.spyOn(card, 'requestUpdate');
+      vi.advanceTimersByTime(MIN);
+      expect(redraw).toHaveBeenCalledTimes(1);
+      card.remove();
+      expect(vi.getTimerCount()).toBe(0);
+      vi.advanceTimersByTime(5 * MIN);
+      expect(redraw).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('sets no timer when no line shows', async () => {
+    const hass = recorder(states, history);
+    const card = await mountCard({ style: 'bar', eta: true, entities: ['sensor.flat'] }, hass);
+    await vi.waitFor(() => expect(hass.callWS).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 0));
+    await card.updateComplete;
+    expect(q(card, '.eta')).toBeNull();
+    expect((card as unknown as { _etaTimer?: unknown })._etaTimer).toBeUndefined();
+  });
+
   it('draws nothing when off', async () => {
     const hass = recorder(states, history);
     const card = await mountCard({ style: 'bar', entities: ['sensor.up'] }, hass);
