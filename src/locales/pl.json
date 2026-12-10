@@ -1225,5 +1225,17 @@
   "editor_cost_entity_price": "Własna encja ceny",
   "section_empty": "W {area} nie ma jeszcze czujników z liczbami.",
   "section_no_area": "Wybierz obszar dla tej sekcji Chartdeck.",
-  "editor_section_area": "Obszar"
+  "editor_section_area": "Obszar",
+  "editor_style_circle_packing": "Upakowane koła",
+  "editor_style_purpose_circle_packing": "Zużycie energii według piętra i pokoju, jako koła według udziału",
+  "editor_circle_packing_labels": "Nazwy i wartości",
+  "editor_circle_packing_labels_auto": "W środku, gdzie się mieszczą",
+  "editor_circle_packing_labels_all": "Wszystkie (małe na zewnątrz)",
+  "editor_circle_packing_labels_none": "Brak",
+  "editor_circle_packing_group": "Grupa",
+  "editor_circle_packing_group_helper": "Własna grupa, np. Na zewnątrz lub Parter / Kuchnia. Ma pierwszeństwo przed „Grupuj według”.",
+  "editor_circle_packing_color": "Kolor koła",
+  "circle_packing_aria": "Upakowane koła: {names}",
+  "circle_packing_share": "{share} z {total}",
+  "circle_packing_share_total": "{share} całości"
 }

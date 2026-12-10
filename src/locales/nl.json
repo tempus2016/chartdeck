@@ -1225,5 +1225,17 @@
   "editor_cost_entity_price": "Eigen prijsentiteit",
   "section_empty": "Nog geen sensoren met getallen in {area}.",
   "section_no_area": "Kies een ruimte voor deze Chartdeck-sectie.",
-  "editor_section_area": "Ruimte"
+  "editor_section_area": "Ruimte",
+  "editor_style_circle_packing": "Cirkelpakking",
+  "editor_style_purpose_circle_packing": "Stroomverbruik per verdieping en kamer, als cirkels naar aandeel",
+  "editor_circle_packing_labels": "Namen en waarden",
+  "editor_circle_packing_labels_auto": "Binnenin, waar ze passen",
+  "editor_circle_packing_labels_all": "Alle (kleine buiten)",
+  "editor_circle_packing_labels_none": "Geen",
+  "editor_circle_packing_group": "Groep",
+  "editor_circle_packing_group_helper": "Eigen groep, zoals Buiten of Begane grond / Keuken. Gaat voor 'Groeperen per'.",
+  "editor_circle_packing_color": "Cirkelkleur",
+  "circle_packing_aria": "Cirkelpakking van {names}",
+  "circle_packing_share": "{share} van {total}",
+  "circle_packing_share_total": "{share} van het totaal"
 }

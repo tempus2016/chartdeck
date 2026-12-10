@@ -1225,5 +1225,17 @@
   "editor_cost_entity_price": "اپنی قیمت کی اینٹیٹی",
   "section_empty": "{area} میں ابھی تک نمبروں والا کوئی سینسر نہیں ہے۔",
   "section_no_area": "اس Chartdeck حصے کے لیے ایک علاقہ منتخب کریں۔",
-  "editor_section_area": "علاقہ"
+  "editor_section_area": "علاقہ",
+  "editor_style_circle_packing": "دائرہ پیکنگ",
+  "editor_style_purpose_circle_packing": "منزل اور کمرے کے لحاظ سے بجلی کا استعمال، حصے کے مطابق دائروں میں",
+  "editor_circle_packing_labels": "نام اور قدریں",
+  "editor_circle_packing_labels_auto": "اندر، جہاں سما سکیں",
+  "editor_circle_packing_labels_all": "سب (چھوٹے باہر)",
+  "editor_circle_packing_labels_none": "کوئی نہیں",
+  "editor_circle_packing_group": "گروپ",
+  "editor_circle_packing_group_helper": "اس کا اپنا گروپ، جیسے Outside یا Ground floor / Kitchen۔ «گروپ بندی» پر فوقیت رکھتا ہے۔",
+  "editor_circle_packing_color": "دائرے کا رنگ",
+  "circle_packing_aria": "{names} کی دائرہ پیکنگ",
+  "circle_packing_share": "{total} کا {share}",
+  "circle_packing_share_total": "کل کا {share}"
 }

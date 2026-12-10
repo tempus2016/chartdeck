@@ -56,7 +56,7 @@ function hasRule(rule: unknown): boolean {
 }
 
 /** Styles whose `group_by` groups entities by place rather than readings by time. */
-const HIERARCHY_STYLES: StyleName[] = ['treemap', 'sunburst', 'icicle', 'radar', 'marimekko'];
+const HIERARCHY_STYLES: StyleName[] = ['treemap', 'sunburst', 'icicle', 'radar', 'marimekko', 'circle_packing'];
 /** Styles with the gauge options (angles, centre text, tick labels). */
 const GAUGE_STYLES: StyleName[] = ['ring', 'arc', 'needle'];
 

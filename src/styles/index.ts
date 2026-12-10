@@ -52,6 +52,7 @@ import { day_clock } from './day-clock';
 import { cyclePlot } from './cycle-plot';
 import { trend } from './trend';
 import { durationCurve } from './duration-curve';
+import { circlePacking } from './circle-packing';
 
 export interface RenderContext {
   show: ShowOptions;
@@ -197,4 +198,5 @@ export const STYLES: Record<StyleName, StyleModule> = {
   cycle_plot: cyclePlot,
   trend,
   duration_curve: durationCurve,
+  circle_packing: circlePacking,
 };

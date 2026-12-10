@@ -1225,5 +1225,17 @@
   "editor_cost_entity_price": "独自の単価エンティティ",
   "section_empty": "{area} には数値のセンサーがまだありません。",
   "section_no_area": "この Chartdeck セクションのエリアを選んでください。",
-  "editor_section_area": "エリア"
+  "editor_section_area": "エリア",
+  "editor_style_circle_packing": "円パッキング",
+  "editor_style_purpose_circle_packing": "階と部屋ごとの電力使用量を、割合に応じた大きさの円で",
+  "editor_circle_packing_labels": "名前と値",
+  "editor_circle_packing_labels_auto": "収まる場合は内側に",
+  "editor_circle_packing_labels_all": "すべて（小さいものは外側）",
+  "editor_circle_packing_labels_none": "なし",
+  "editor_circle_packing_group": "グループ",
+  "editor_circle_packing_group_helper": "独自のグループ（例: 屋外、1階 / キッチン）。「グループ化」より優先。",
+  "editor_circle_packing_color": "円の色",
+  "circle_packing_aria": "{names} の円パッキング",
+  "circle_packing_share": "{total} の {share}",
+  "circle_packing_share_total": "合計の {share}"
 }

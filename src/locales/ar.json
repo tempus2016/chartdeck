@@ -1225,5 +1225,17 @@
   "editor_cost_entity_price": "كيان سعر خاص به",
   "section_empty": "لا توجد مستشعرات بأرقام في {area} بعد.",
   "section_no_area": "اختر منطقة لقسم Chartdeck هذا.",
-  "editor_section_area": "المنطقة"
+  "editor_section_area": "المنطقة",
+  "editor_style_circle_packing": "تعبئة الدوائر",
+  "editor_style_purpose_circle_packing": "استهلاك الطاقة حسب الطابق والغرفة، بدوائر بحجم الحصة",
+  "editor_circle_packing_labels": "الأسماء والقيم",
+  "editor_circle_packing_labels_auto": "في الداخل حيث تتسع",
+  "editor_circle_packing_labels_all": "الكل (الصغيرة في الخارج)",
+  "editor_circle_packing_labels_none": "لا شيء",
+  "editor_circle_packing_group": "المجموعة",
+  "editor_circle_packing_group_helper": "مجموعته الخاصة، مثل Outside أو Ground floor / Kitchen. تتقدم على «التجميع حسب».",
+  "editor_circle_packing_color": "لون الدائرة",
+  "circle_packing_aria": "تعبئة دوائر لـ {names}",
+  "circle_packing_share": "{share} من {total}",
+  "circle_packing_share_total": "{share} من الإجمالي"
 }

@@ -1225,5 +1225,17 @@
   "editor_cost_entity_price": "নিজস্ব দামের এনটিটি",
   "section_empty": "{area}-এ এখনও সংখ্যাসহ কোনো সেন্সর নেই।",
   "section_no_area": "এই Chartdeck বিভাগের জন্য একটি এলাকা বেছে নিন।",
-  "editor_section_area": "এলাকা"
+  "editor_section_area": "এলাকা",
+  "editor_style_circle_packing": "বৃত্ত প্যাকিং",
+  "editor_style_purpose_circle_packing": "তলা ও ঘর অনুযায়ী বিদ্যুৎ ব্যবহার, অংশ অনুযায়ী আকারের বৃত্তে",
+  "editor_circle_packing_labels": "নাম ও মান",
+  "editor_circle_packing_labels_auto": "ভেতরে, যেখানে জায়গা হয়",
+  "editor_circle_packing_labels_all": "সব (ছোটগুলো বাইরে)",
+  "editor_circle_packing_labels_none": "কিছু না",
+  "editor_circle_packing_group": "গ্রুপ",
+  "editor_circle_packing_group_helper": "নিজস্ব গ্রুপ, যেমন Outside বা Ground floor / Kitchen। «গ্রুপ করুন» এর চেয়ে অগ্রাধিকার পায়।",
+  "editor_circle_packing_color": "বৃত্তের রং",
+  "circle_packing_aria": "{names}-এর বৃত্ত প্যাকিং",
+  "circle_packing_share": "{total}-এর {share}",
+  "circle_packing_share_total": "মোটের {share}"
 }

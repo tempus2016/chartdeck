@@ -1225,5 +1225,17 @@
   "editor_cost_entity_price": "Собственный объект цены",
   "section_empty": "В {area} пока нет датчиков с числами.",
   "section_no_area": "Выберите пространство для этого раздела Chartdeck.",
-  "editor_section_area": "Пространство"
+  "editor_section_area": "Пространство",
+  "editor_style_circle_packing": "Упаковка кругов",
+  "editor_style_purpose_circle_packing": "Потребление по этажам и комнатам — кругами по доле",
+  "editor_circle_packing_labels": "Имена и значения",
+  "editor_circle_packing_labels_auto": "Внутри, где помещаются",
+  "editor_circle_packing_labels_all": "Все (мелкие снаружи)",
+  "editor_circle_packing_labels_none": "Нет",
+  "editor_circle_packing_group": "Группа",
+  "editor_circle_packing_group_helper": "Своя группа, например «Улица» или «Первый этаж / Кухня». Важнее, чем «Группировать по».",
+  "editor_circle_packing_color": "Цвет круга",
+  "circle_packing_aria": "Упаковка кругов: {names}",
+  "circle_packing_share": "{share} от {total}",
+  "circle_packing_share_total": "{share} от общего"
 }

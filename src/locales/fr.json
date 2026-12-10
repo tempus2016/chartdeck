@@ -1225,5 +1225,17 @@
   "editor_cost_entity_price": "Sa propre entité de prix",
   "section_empty": "Aucun capteur numérique dans {area} pour l'instant.",
   "section_no_area": "Choisissez une pièce pour cette section Chartdeck.",
-  "editor_section_area": "Pièce"
+  "editor_section_area": "Pièce",
+  "editor_style_circle_packing": "Cercles imbriqués",
+  "editor_style_purpose_circle_packing": "Consommation par étage et par pièce, en cercles selon leur part",
+  "editor_circle_packing_labels": "Noms et valeurs",
+  "editor_circle_packing_labels_auto": "À l'intérieur, là où ils tiennent",
+  "editor_circle_packing_labels_all": "Tous (les petits à l'extérieur)",
+  "editor_circle_packing_labels_none": "Aucun",
+  "editor_circle_packing_group": "Groupe",
+  "editor_circle_packing_group_helper": "Son propre groupe, par ex. Extérieur ou Rez-de-chaussée / Cuisine. Prime sur « Regrouper par ».",
+  "editor_circle_packing_color": "Couleur du cercle",
+  "circle_packing_aria": "Cercles imbriqués de {names}",
+  "circle_packing_share": "{share} de {total}",
+  "circle_packing_share_total": "{share} du total"
 }

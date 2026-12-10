@@ -52,7 +52,8 @@ export type StyleName =
   | 'day_clock'
   | 'cycle_plot'
   | 'trend'
-  | 'duration_curve';
+  | 'duration_curve'
+  | 'circle_packing';
 export const STYLE_NAMES: StyleName[] = [
   'bar',
   'thin',
@@ -106,6 +107,7 @@ export const STYLE_NAMES: StyleName[] = [
   'cycle_plot',
   'trend',
   'duration_curve',
+  'circle_packing',
 ];
 export type SortMode = 'none' | 'ascending' | 'descending';
 /** A number, or a string naming an entity whose state supplies the number. */

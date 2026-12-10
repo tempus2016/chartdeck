@@ -1225,5 +1225,17 @@
   "editor_cost_entity_price": "自己的单价实体",
   "section_empty": "{area} 中还没有数值传感器。",
   "section_no_area": "为此 Chartdeck 区块选择一个区域。",
-  "editor_section_area": "区域"
+  "editor_section_area": "区域",
+  "editor_style_circle_packing": "圆形打包图",
+  "editor_style_purpose_circle_packing": "按楼层和房间显示用电量，圆的大小表示占比",
+  "editor_circle_packing_labels": "名称和数值",
+  "editor_circle_packing_labels_auto": "放得下时显示在内部",
+  "editor_circle_packing_labels_all": "全部（小的显示在外部）",
+  "editor_circle_packing_labels_none": "无",
+  "editor_circle_packing_group": "分组",
+  "editor_circle_packing_group_helper": "自己的分组，例如“室外”或“一楼 / 厨房”。优先于“分组方式”。",
+  "editor_circle_packing_color": "圆的颜色",
+  "circle_packing_aria": "{names} 的圆形打包图",
+  "circle_packing_share": "占 {total} 的 {share}",
+  "circle_packing_share_total": "占总数的 {share}"
 }
