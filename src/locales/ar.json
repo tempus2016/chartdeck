@@ -294,6 +294,8 @@
   "editor_against_time": "الوقت",
   "editor_dot_size": "حجم النقطة (px)",
   "editor_jitter": "الارتعاش (px)",
+  "editor_scatter_connect": "وصل النقاط حسب ترتيب الوقت",
+  "editor_scatter_connect_arrows": "أسهم تبين الاتجاه",
   "editor_min_size": "أصغر فقاعة (px)",
   "editor_max_size": "أكبر فقاعة (px)",
   "editor_dot_color": "لون النقطة",

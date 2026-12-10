@@ -294,6 +294,8 @@
   "editor_against_time": "Tiempo",
   "editor_dot_size": "Tamaño del punto (px)",
   "editor_jitter": "Dispersión aleatoria (px)",
+  "editor_scatter_connect": "Unir los puntos en orden de tiempo",
+  "editor_scatter_connect_arrows": "Flechas que indican el sentido",
   "editor_min_size": "Burbuja más pequeña (px)",
   "editor_max_size": "Burbuja más grande (px)",
   "editor_dot_color": "Color del punto",

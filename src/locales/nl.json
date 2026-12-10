@@ -294,6 +294,8 @@
   "editor_against_time": "Tijd",
   "editor_dot_size": "Puntgrootte (px)",
   "editor_jitter": "Spreiding (px)",
+  "editor_scatter_connect": "Punten in tijdsvolgorde verbinden",
+  "editor_scatter_connect_arrows": "Pijlen die de richting tonen",
   "editor_min_size": "Kleinste bel (px)",
   "editor_max_size": "Grootste bel (px)",
   "editor_dot_color": "Puntkleur",

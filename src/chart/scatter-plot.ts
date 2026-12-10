@@ -34,6 +34,7 @@ import type { ChartSeries, HistoryFrame } from './frame';
 import { chartArea, gridStyles, plotAxes, plotWidth, stopChartWidth } from './grid';
 import { chartFrame, chartLayout, headerOver, layoutStyles, validateLayout } from './layout';
 import { FIT, clipFit, linearFit, significantDecimals } from './fit';
+import { connectArrows, connectLines, connectOptions, connectStyles, validateConnect } from './scatter-connect';
 import type { Fit, LinearFit } from './fit';
 import { extent } from './scale';
 import { dotsPath } from './series-style';
@@ -188,6 +189,7 @@ export function validateXY(raw: CardConfig, kind: XYKind): void {
   validateXRange(raw);
   checkRange(raw, 'jitter', JITTER_LIMITS);
   if (kind === 'scatter') {
+    validateConnect(raw);
     if (raw.against !== undefined && !AGAINST.includes(raw.against as Against)) {
       throw new Error(`"against" must be one of: ${AGAINST.join(', ')}`);
     }
@@ -413,6 +415,19 @@ export function renderXY(ctx: ChartContext, kind: XYKind, now = Date.now()): Tem
       d: kind === 'bubble' ? bubbleDiameter(m.v[2], sizeRange, opts.minSize, opts.maxSize) : undefined,
     }));
   });
+  // Connected scatter: each series' dots joined in time order (against an entity; against time a
+  // line chart already does it).
+  const joined =
+    fitting && connectOptions(ctx.raw).connect
+      ? groups.map(({ s }) => {
+          const own = marks.filter((m) => m.series === s);
+          return {
+            index: s.index,
+            color: own[0]?.color ?? seriesColor(s, offset),
+            pts: own.map((m) => [m.x, m.y] as const),
+          };
+        })
+      : undefined;
   const fits: SeriesFit[] =
     fitting && opts.fit === 'linear'
       ? groups.flatMap(({ s, pairs }) => {
@@ -447,13 +462,15 @@ export function renderXY(ctx: ChartContext, kind: XYKind, now = Date.now()): Tem
             (m) =>
               svg`<path class="bubble" d=${dotsPath([[m.x, m.y]])} stroke=${m.color} style="stroke-width:${m.d}px"></path>`,
           )}`
-      : svg`${groups.map(({ s }) => {
-          const own = marks.filter((m) => m.series === s);
-          return own.length
-            ? svg`<path class="dots" data-series=${s.index} d=${dotsPath(own.map((m) => [m.x, m.y]))}
+      : joined
+        ? svg`${connectLines(joined, opts.dotSize)}${fitLines}`
+        : svg`${groups.map(({ s }) => {
+            const own = marks.filter((m) => m.series === s);
+            return own.length
+              ? svg`<path class="dots" data-series=${s.index} d=${dotsPath(own.map((m) => [m.x, m.y]))}
                 stroke=${own[0].color} style="stroke-width:${opts.dotSize}px"></path>`
-            : nothing;
-        })}${fitLines}`;
+              : nothing;
+          })}${fitLines}`;
   const tooltip = tooltipEnabled(ctx.raw);
   const picked = tooltip ? pickedIndex(ctx.host) : undefined;
   const mark = picked !== undefined ? marks[picked] : undefined;
@@ -475,6 +492,7 @@ export function renderXY(ctx: ChartContext, kind: XYKind, now = Date.now()): Tem
       label,
       xLabel,
       overlay: html`${layout.header === 'over' ? headerOver(header) : nothing}
+      ${joined && connectOptions(ctx.raw).arrows ? connectArrows(joined, width, plotHeight(layout.compact)) : nothing}
       ${rings.length ? html`<div class="fit-now-layer" aria-hidden="true">${rings}</div>` : nothing}
       ${mark ? markTooltip(mark, frame, kind, against, ctx, width) : nothing}`,
       hover: tooltip
@@ -529,6 +547,7 @@ function sizeLegend(s: ChartSeries, [lo, hi]: [number, number], opts: XYOptions,
 
 export const xyStyles = css`
   ${frameStyles}
+  ${connectStyles}
   ${gridStyles}
   ${tooltipStyles}
   ${layoutStyles}
@@ -697,6 +716,8 @@ const FIELDS: Record<XYKind, FieldBinding[]> = {
     { name: 'jitter', path: ['jitter'], default: 0 },
     { name: 'scatter_fit', path: ['fit'], default: 'none' },
     { name: 'scatter_now_point', path: ['now_point'], default: false },
+    { name: 'scatter_connect', path: ['connect'], default: false },
+    { name: 'scatter_connect_arrows', path: ['arrows'], default: false },
     ...X_RANGE_FIELDS,
     ...XY_AXES_FIELDS,
     ...LAYOUT_FIELDS,
@@ -734,6 +755,14 @@ export function xyEditor(kind: XYKind) {
               : [
                   { name: 'scatter_fit', selector: choice(ctx.hass, 'scatter_fit', FIT) },
                   { name: 'scatter_now_point', selector: { boolean: {} } },
+                  {
+                    type: 'grid',
+                    name: '',
+                    schema: [
+                      { name: 'scatter_connect', selector: { boolean: {} } },
+                      { name: 'scatter_connect_arrows', selector: { boolean: {} } },
+                    ],
+                  },
                 ]),
           ]
         : [

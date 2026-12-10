@@ -294,6 +294,8 @@
   "editor_against_time": "समय",
   "editor_dot_size": "बिंदु का आकार (px)",
   "editor_jitter": "जिटर (px)",
+  "editor_scatter_connect": "बिंदुओं को समय के क्रम में जोड़ें",
+  "editor_scatter_connect_arrows": "दिशा दिखाने वाले तीर",
   "editor_min_size": "सबसे छोटा बबल (px)",
   "editor_max_size": "सबसे बड़ा बबल (px)",
   "editor_dot_color": "बिंदु का रंग",

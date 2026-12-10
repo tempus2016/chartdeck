@@ -294,6 +294,8 @@
   "editor_against_time": "Zaman",
   "editor_dot_size": "Nokta boyutu (px)",
   "editor_jitter": "Titreşim (px)",
+  "editor_scatter_connect": "Noktaları zaman sırasıyla birleştir",
+  "editor_scatter_connect_arrows": "Yönü gösteren oklar",
   "editor_min_size": "En küçük kabarcık (px)",
   "editor_max_size": "En büyük kabarcık (px)",
   "editor_dot_color": "Nokta rengi",

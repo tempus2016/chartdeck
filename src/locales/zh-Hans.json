@@ -294,6 +294,8 @@
   "editor_against_time": "时间",
   "editor_dot_size": "点大小（px）",
   "editor_jitter": "抖动（px）",
+  "editor_scatter_connect": "按时间顺序连接各点",
+  "editor_scatter_connect_arrows": "显示方向的箭头",
   "editor_min_size": "最小气泡（px）",
   "editor_max_size": "最大气泡（px）",
   "editor_dot_color": "点颜色",
