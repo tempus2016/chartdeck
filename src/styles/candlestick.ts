@@ -64,6 +64,8 @@ import { stateMapRequest } from '../state-map';
 
 export const UNDERNEATH = ['columns', 'line'] as const;
 export type Underneath = (typeof UNDERNEATH)[number];
+export const BODIES = ['candle', 'ohlc'] as const;
+export type Body = (typeof BODIES)[number];
 
 /** A candle's body is this share of its period's width. */
 const BODY = 0.7;
@@ -73,6 +75,23 @@ const STRIP = 0.22;
 const STRIP_GAP = 0.05;
 /** The thinnest body (a period that closed where it opened), in plot units. */
 const MIN_BODY = 1.5;
+
+/**
+ * An OHLC bar for one period, as one path in plot units: the high-low line at `mid`, the open as a
+ * tick to its left and the close as a tick to its right, each `tick` long.
+ */
+export function ohlcPath(
+  mid: number,
+  tick: number,
+  y: { open: number; high: number; low: number; close: number },
+): string {
+  const f = (n: number) => Math.round(n * 100) / 100;
+  return (
+    `M${f(mid)} ${f(y.high)}V${f(y.low)}` +
+    `M${f(mid - tick)} ${f(y.open)}H${f(mid)}` +
+    `M${f(mid)} ${f(y.close)}H${f(mid + tick)}`
+  );
+}
 
 /** The card's period, with a candlestick's defaults: the last 14 days. */
 export function candlePeriod(raw: CardConfig): CardConfig['period'] {
@@ -279,6 +298,7 @@ const CANDLE_FIELDS: FieldBinding[] = [
     if (f.name === 'aggregate') return { name: 'under_aggregate', path: ['aggregate'], default: 'mean' };
     return f;
   }),
+  { name: 'candle_body', path: ['body'], default: 'candle' },
   { name: 'up_color', path: ['up_color'], default: 'green' },
   { name: 'down_color', path: ['down_color'], default: 'red' },
   { name: 'underneath', path: ['underneath'], default: 'columns' },
@@ -305,6 +325,7 @@ export function candleEditor(ctx: ChartEditorContext): TemplateResult {
   const calendar = (ctx.config.period as { calendar?: unknown } | undefined)?.calendar ? 'calendar' : 'rolling';
   const schema = cachedSchema(`candlestick|${calendar}`, ctx.hass, () => [
     ...candleHistorySchema(ctx.hass, ctx.config),
+    { name: 'candle_body', selector: choice(ctx.hass, 'candle_body', BODIES) },
     {
       type: 'grid',
       name: '',
@@ -340,6 +361,11 @@ export const candlestick: ChartStyleModule = {
     .candle .wick {
       stroke-width: 1.5px;
     }
+    .candle .ohlc {
+      fill: none;
+      stroke-width: 2px;
+      stroke-linecap: butt;
+    }
     .under-columns rect {
       opacity: 0.45;
     }
@@ -371,6 +397,9 @@ export const candlestick: ChartStyleModule = {
         throw new Error(`"${k}" must be a colour name or CSS colour`);
       }
     }
+    if (raw.body !== undefined && !BODIES.includes(raw.body as Body)) {
+      throw new Error(`"body" must be one of: ${BODIES.join(', ')}`);
+    }
     if (raw.underneath !== undefined && !UNDERNEATH.includes(raw.underneath as Underneath)) {
       throw new Error(`"underneath" must be one of: ${UNDERNEATH.join(', ')}`);
     }
@@ -401,6 +430,7 @@ export const candlestick: ChartStyleModule = {
     const up = baseColor((ctx.raw.up_color as string | undefined) ?? 'green');
     const down = baseColor((ctx.raw.down_color as string | undefined) ?? 'red');
     const first = frame.series[0];
+    const ohlc = ctx.raw.body === 'ohlc';
     const candles = frame.candles.map((c) => {
       if (!c) return nothing;
       const x0 = x(c.t);
@@ -409,13 +439,21 @@ export const candlestick: ChartStyleModule = {
       const color = c.close >= c.open ? up : down;
       const top = y(Math.max(c.open, c.close));
       const height = Math.max(MIN_BODY, y(Math.min(c.open, c.close)) - top);
+      // OHLC: no body, so the same open and close read off ticks either side of the high-low line.
+      const drawn = ohlc
+        ? svg`<path
+            class="ohlc"
+            d=${ohlcPath(mid, (w * BODY) / 2, { open: y(c.open), high: y(c.high), low: y(c.low), close: y(c.close) })}
+            stroke=${color}
+          ></path>`
+        : svg`<line class="wick" x1=${mid} x2=${mid} y1=${y(c.high)} y2=${y(c.low)} stroke=${color}></line>
+            <rect class="body" x=${x0 + (w * (1 - BODY)) / 2} width=${w * BODY} y=${top} height=${height} fill=${color}></rect>`;
       return svg`<g
         class="candle entity ${c.close >= c.open ? 'up' : 'down'}"
         data-index="0"
         aria-label=${first.entity.label}
       >
-        <line class="wick" x1=${mid} x2=${mid} y1=${y(c.high)} y2=${y(c.low)} stroke=${color}></line>
-        <rect class="body" x=${x0 + (w * (1 - BODY)) / 2} width=${w * BODY} y=${top} height=${height} fill=${color}></rect>
+        ${drawn}
       </g>`;
     });
     const kind = (ctx.raw.underneath as Underneath | undefined) ?? 'columns';
