@@ -56,6 +56,7 @@ import { day_clock } from './day-clock';
 import { cyclePlot } from './cycle-plot';
 import { trend } from './trend';
 import { durationCurve } from './duration-curve';
+import { divergingBars } from './diverging-bars';
 
 export interface RenderContext {
   show: ShowOptions;
@@ -129,7 +130,7 @@ export interface ChartStyleModule {
    * Options this style reads from each entity (a series colour, a group…), shown in that entity's
    * options in the editor. `config` is the card's, for fields whose default follows a card option.
    */
-  entityFields?(hass: HomeAssistant | undefined, config: CardConfig): EntityFields;
+  entityFields?(hass: HomeAssistant | undefined, config: CardConfig): EntityFields | undefined;
   /** Entity ids, other than the card's own, whose changes should redraw it. */
   watch?(raw: CardConfig): string[];
   /** Called when the card leaves the page: stop subscriptions and timers. */
@@ -205,4 +206,5 @@ export const STYLES: Record<StyleName, StyleModule> = {
   cycle_plot: cyclePlot,
   trend,
   duration_curve: durationCurve,
+  diverging_bars: divergingBars,
 };
