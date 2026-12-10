@@ -15,6 +15,7 @@ const FRAME_CHARTS = [
   'streamgraph',
   'beeswarm',
   'violin',
+  'ridgeline',
   'histogram',
   'heatmap',
   'dumbbell',

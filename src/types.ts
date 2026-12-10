@@ -41,6 +41,7 @@ export type StyleName =
   | 'streamgraph'
   | 'candlestick'
   | 'violin'
+  | 'ridgeline'
   | 'beeswarm'
   | 'strip_plot'
   | 'sankey'
@@ -94,6 +95,7 @@ export const STYLE_NAMES: StyleName[] = [
   'streamgraph',
   'candlestick',
   'violin',
+  'ridgeline',
   'beeswarm',
   'strip_plot',
   'sankey',

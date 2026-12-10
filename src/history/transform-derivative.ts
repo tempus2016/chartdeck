@@ -57,6 +57,7 @@ export const DERIVATIVE_STYLES = [
   'streamgraph',
   'histogram',
   'violin',
+  'ridgeline',
   'beeswarm',
   'heatmap',
   'slope',
