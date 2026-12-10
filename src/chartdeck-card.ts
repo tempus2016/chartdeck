@@ -6,6 +6,7 @@ import { colorStops, legendItems } from './bands';
 import { exportMenu, exportStyles, forgetPlotted, placeExport, stopExport, validateExport } from './chart/export';
 import { normalizeConfig } from './config';
 import { withClassDefaults } from './class-defaults';
+import { entityEta, etaStyles } from './eta';
 import { energyChecked, energyConfig } from './history/energy';
 import { energyTotals } from './history/energy-totals';
 import { pauseStore } from './history/store';
@@ -73,7 +74,7 @@ export class ChartdeckCard extends LitElement {
     _config: { state: true },
   };
 
-  static styles = [shared, exportStyles, ...Object.values(STYLES).map((s) => s.styles)];
+  static styles = [shared, exportStyles, etaStyles, ...Object.values(STYLES).map((s) => s.styles)];
 
   declare hass?: HomeAssistant;
   /** Set by Home Assistant on the editor's preview card, which it rebuilds on every change. */
@@ -309,6 +310,7 @@ export class ChartdeckCard extends LitElement {
     const config = this._config!;
     const interactive = isInteractive(e.config);
     const stops = colorStops(e.band.color);
+    const eta = entityEta(e, hass, this._redraw);
     const vars =
       `--start:${e.span[0]};--end:${e.span[1]};--pos:${e.position};--target:${e.targetPosition ?? 0};` +
       `--c-start:${stops.start};--c-end:${stops.end}`;
@@ -321,11 +323,11 @@ export class ChartdeckCard extends LitElement {
       aria-valuenow=${e.available ? String(e.value) : nothing}
       aria-valuemin=${e.min}
       aria-valuemax=${e.max}
-      aria-label=${e.label}
+      aria-label=${eta ? `${e.label}, ${eta.text}` : e.label}
       tabindex=${interactive ? 0 : nothing}
       style=${vars}
     >
-      ${style.render(e, { show: config.show, hass, requestUpdate: this._redraw })}
+      ${style.render(e, { show: config.show, hass, requestUpdate: this._redraw, eta })}
     </div>`;
   }
 

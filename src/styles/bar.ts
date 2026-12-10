@@ -2,6 +2,7 @@ import { css, html, nothing } from 'lit';
 import { onFillText } from '../bands';
 import type { ValueStyleModule } from './index';
 import { iconOverride } from '../resolve';
+import { etaLine } from '../eta';
 
 /** Classic bar: icon, then a 34 px track with name and value inside. */
 export const bar: ValueStyleModule = {
@@ -12,8 +13,9 @@ export const bar: ValueStyleModule = {
   styles: css`
     .style-bar .entity {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 2px 12px;
       padding: 6px 0;
     }
     .style-bar .icon {
@@ -91,8 +93,17 @@ export const bar: ValueStyleModule = {
       white-space: nowrap;
       margin-left: auto;
     }
+    /* Time to full / empty: a line of its own under the track, lined up with it. */
+    .style-bar .eta-row {
+      flex-basis: 100%;
+      min-width: 0;
+      display: flex;
+    }
+    .style-bar .icon ~ .eta-row {
+      padding-left: 34px;
+    }
   `,
-  render(e, { show, hass }) {
+  render(e, { show, hass, eta }) {
     // An unavailable or missing sensor always says so, even with the value hidden.
     const value = show.value || !e.available;
     const text = html`${show.name ? html`<span class="name">${e.name}</span>` : nothing}${
@@ -115,6 +126,7 @@ export const bar: ValueStyleModule = {
         <div class="text">${text}</div>
         ${e.available ? html`<div class="text on-fill ${onFillText(e.band.color)}" aria-hidden="true">${text}</div>` : nothing}
       </div>
+      ${eta ? html`<div class="eta-row">${etaLine(eta)}</div>` : nothing}
     `;
   },
 };

@@ -1,6 +1,7 @@
 import { css, html, nothing } from 'lit';
 import type { ValueStyleModule } from './index';
 import { iconOverride } from '../resolve';
+import { etaLine } from '../eta';
 
 const CELLS = 10;
 
@@ -64,6 +65,13 @@ export const segmented: ValueStyleModule = {
       display: flex;
       gap: 4px;
       height: 20px;
+    }
+    /* Time to full / empty: under the cells, lined up with them. */
+    .style-segmented .eta-row {
+      margin-top: 4px;
+    }
+    .style-segmented .eta-row.indent {
+      padding-left: 34px;
     }
     .style-segmented .cell {
       position: relative;
@@ -136,7 +144,7 @@ export const segmented: ValueStyleModule = {
       }
     }
   `,
-  render(e, { show, hass }) {
+  render(e, { show, hass, eta }) {
     const lit = e.available ? litCells(e.span) : litCells([0, 0]);
     const mark =
       show.target && e.available && e.targetPosition !== null
@@ -146,32 +154,33 @@ export const segmented: ValueStyleModule = {
     // the row keeps an empty value slot: every row's cells then end at the same place.
     const status = !e.available;
     return html`<div class="seg">
-      ${
-        show.icon
-          ? html`<ha-state-icon
-              class="icon"
-              .hass=${hass}
-              .stateObj=${e.stateObj}
-              .icon=${iconOverride(e)}
-            ></ha-state-icon>`
-          : nothing
-      }
-      <div class="body">
         ${
-          show.name || status
-            ? html`<div class="name">
-                ${show.name ? html`<span class="label">${e.name}</span>` : nothing}
-                ${status ? html`<span class="status">${e.display}</span>` : nothing}
-              </div>`
+          show.icon
+            ? html`<ha-state-icon
+                class="icon"
+                .hass=${hass}
+                .stateObj=${e.stateObj}
+                .icon=${iconOverride(e)}
+              ></ha-state-icon>`
             : nothing
         }
-        <div class="cells">
-          ${lit.map(
-            (on, i) => html`<i class="cell ${on ? 'on' : ''} ${i === mark ? 'mark' : ''}" style="--i:${i}"></i>`,
-          )}
+        <div class="body">
+          ${
+            show.name || status
+              ? html`<div class="name">
+                  ${show.name ? html`<span class="label">${e.name}</span>` : nothing}
+                  ${status ? html`<span class="status">${e.display}</span>` : nothing}
+                </div>`
+              : nothing
+          }
+          <div class="cells">
+            ${lit.map(
+              (on, i) => html`<i class="cell ${on ? 'on' : ''} ${i === mark ? 'mark' : ''}" style="--i:${i}"></i>`,
+            )}
+          </div>
         </div>
+        ${show.value ? html`<span class="value">${e.available ? e.display : ''}</span>` : nothing}
       </div>
-      ${show.value ? html`<span class="value">${e.available ? e.display : ''}</span>` : nothing}
-    </div>`;
+      ${eta ? html`<div class="eta-row ${show.icon ? 'indent' : ''}">${etaLine(eta)}</div>` : nothing}`;
   },
 };

@@ -45,6 +45,8 @@ import { withDerivativeFields } from '../history/transform-derivative';
 import { withRollingFields } from '../history/transform-rolling';
 import { withCostFields } from './cost-editor';
 import { computeHelper } from './helper';
+import { etaEditor } from './eta-editor';
+import { ETA_STYLES } from '../eta';
 import { presetFor } from './bands-editor';
 import { limitMode } from './limit-field';
 import { classDefaults, withClassDefaults } from '../class-defaults';
@@ -963,6 +965,11 @@ export class ChartdeckCardEditor extends LitElement {
         GAUGE_STYLES.includes(current as StyleName)
           ? html`<p class="gauge-help">${this._label('editor_gauge_help')}</p>
               ${this._form('gauge', gaugeSchema(this.hass, current as StyleName, this._config?.center), GAUGE_FIELDS)}`
+          : nothing
+      }
+      ${
+        ETA_STYLES.includes(current as StyleName) && this._config
+          ? etaEditor({ hass: this.hass, config: this._config, commit: (config) => this._commit(config) })
           : nothing
       }`;
   }

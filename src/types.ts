@@ -1,3 +1,4 @@
+import type { EtaOptions } from './eta';
 import type { GaugeOptions } from './gauge';
 import type { Rule } from './fill';
 export type StyleName =
@@ -216,6 +217,8 @@ export interface MergedEntity extends EntityOptions {
   double_tap_action: ActionConfig;
   /** Ring, arc and needle: angles, centre text and tick labels (the card's). */
   gauge?: GaugeOptions;
+  /** Value styles: time to full / empty (the card's `eta`). */
+  eta?: EtaOptions;
 }
 export interface NormalizedConfig {
   title?: string;

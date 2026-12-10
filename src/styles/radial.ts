@@ -5,6 +5,7 @@ import { arcPath, polar, sweepAngles } from '../geometry';
 import { iconOverride } from '../resolve';
 import { fitStatusText } from '../status-text';
 import { ghostFor, ghostMarks, ghostStyles } from '../gauge-ghost';
+import { etaLine } from '../eta';
 import type { ValueStyleModule } from './index';
 
 let counter = 0;
@@ -175,7 +176,7 @@ export function radialStyle(sweep: 360 | 270): ValueStyleModule {
         white-space: nowrap;
       }
     `,
-    render(e, { show, hass, requestUpdate }) {
+    render(e, { show, hass, requestUpdate, eta }) {
       const id = gradientId(e.config);
       const options = e.config.gauge;
       const angles = gaugeAngles(defaults, options);
@@ -278,7 +279,7 @@ export function radialStyle(sweep: 360 | 270): ValueStyleModule {
               : nothing
           }
         </div>
-        ${show.name && options?.center !== 'name' ? html`<span class="name">${e.name}</span>` : nothing}
+        ${show.name && options?.center !== 'name' ? html`<span class="name">${e.name}</span>` : nothing} ${etaLine(eta)}
       </div>`;
     },
   };
