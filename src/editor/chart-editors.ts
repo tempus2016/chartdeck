@@ -408,6 +408,7 @@ const GROUP_MATCH: Record<Exclude<ChartGroup, 'look'>, string[]> = {
     'extrema',
     'average',
     'normal_range',
+    'scatter_quadrants_',
   ],
   layout: ['sync', 'header', 'compact', 'legend_toggle', 'table_', 'multiples', 'summary_'],
 };
