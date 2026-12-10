@@ -53,6 +53,7 @@ export const DERIVATIVE_STYLES = [
   'combined',
   'range_area',
   'sparkline',
+  'horizon',
   'trend',
   'streamgraph',
   'histogram',

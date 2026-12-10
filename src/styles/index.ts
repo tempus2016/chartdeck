@@ -38,6 +38,7 @@ import { dumbbell } from './dumbbell';
 import { rangeArea } from './range-area';
 import { sparklineStyle } from './sparkline';
 import { streamgraph } from './streamgraph';
+import { horizon } from './horizon';
 import { candlestick } from './candlestick';
 import { violin } from './violin';
 import { beeswarm } from './beeswarm';
@@ -183,6 +184,7 @@ export const STYLES: Record<StyleName, StyleModule> = {
   range_area: rangeArea,
   sparkline: sparklineStyle,
   streamgraph,
+  horizon,
   candlestick,
   violin,
   beeswarm,

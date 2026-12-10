@@ -13,6 +13,7 @@ export const CONDITION_STYLES = [
   'combined',
   'range_area',
   'sparkline',
+  'horizon',
   'streamgraph',
   'beeswarm',
   'violin',
