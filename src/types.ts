@@ -34,6 +34,7 @@ export type StyleName =
   | 'bullet'
   | 'lollipop'
   | 'waterfall'
+  | 'pareto'
   | 'slope'
   | 'bump'
   | 'dumbbell'
@@ -90,6 +91,7 @@ export const STYLE_NAMES: StyleName[] = [
   'bullet',
   'lollipop',
   'waterfall',
+  'pareto',
   'slope',
   'bump',
   'dumbbell',
