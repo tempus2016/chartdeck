@@ -1,4 +1,5 @@
 import { svg } from 'lit';
+import { quadrantEntities } from '../chart/scatter-quadrants';
 import { disconnectXY, renderXY, validateXY, xyEditor, xyEntityFields, xyStyles } from '../chart/scatter-plot';
 import type { ChartStyleModule } from './index';
 
@@ -20,6 +21,7 @@ export const scatter: ChartStyleModule = {
   validate: (raw) => validateXY(raw, 'scatter'),
   editor: xyEditor('scatter'),
   entityFields: () => xyEntityFields(),
+  watch: (raw) => quadrantEntities(raw),
   disconnect: disconnectXY,
   render: (ctx) => renderXY(ctx, 'scatter'),
 };

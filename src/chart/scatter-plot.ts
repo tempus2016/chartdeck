@@ -37,6 +37,15 @@ import { FIT, clipFit, linearFit, significantDecimals } from './fit';
 import { connectArrows, connectLines, connectOptions, connectStyles, validateConnect } from './scatter-connect';
 import type { Fit, LinearFit } from './fit';
 import { extent } from './scale';
+import {
+  QUADRANT_FIELDS,
+  QUADRANT_SCHEMA,
+  dividerValue,
+  quadrantLayer,
+  quadrantStyles,
+  quadrantsOf,
+  validateQuadrants,
+} from './scatter-quadrants';
 import { dotsPath } from './series-style';
 import { stopHover, tooltipEnabled, tooltipStyles, validateTooltipOptions } from './tooltip';
 import {
@@ -194,6 +203,7 @@ export function validateXY(raw: CardConfig, kind: XYKind): void {
       throw new Error(`"against" must be one of: ${AGAINST.join(', ')}`);
     }
     checkRange(raw, 'dot_size', DOT_LIMITS);
+    validateQuadrants(raw);
     if (raw.fit !== undefined && !FIT.includes(raw.fit as Fit)) {
       throw new Error(`"fit" must be one of: ${FIT.join(', ')}`);
     }
@@ -385,14 +395,18 @@ export function renderXY(ctx: ChartContext, kind: XYKind, now = Date.now()): Tem
           return v ? [{ s, v }] : [];
         })
       : [];
-  const ys = [...all.map((m) => m.v[1]), ...nows.map((n) => n.v[1])];
+  // Quadrants (scatter against an entity): the dividers that have a value, kept on the axes.
+  const quads = fitting ? quadrantsOf(ctx.raw) : undefined;
+  const qx = dividerValue(quads?.x, ctx.hass);
+  const qy = dividerValue(quads?.y, ctx.hass);
+  const ys = [...all.map((m) => m.v[1]), ...nows.map((n) => n.v[1]), ...(qy !== undefined ? [qy] : [])];
   const yData: [number, number] = [minOf(ys), maxOf(ys)];
   let axes;
   let xLabel: ((v: number) => string) | undefined;
   if (byTime) {
     axes = plotAxes(ctx, frame.range, extent(frame.series.map((s) => s.points)));
   } else {
-    const xs = [...all.map((m) => m.v[0]), ...nows.map((n) => n.v[0])];
+    const xs = [...all.map((m) => m.v[0]), ...nows.map((n) => n.v[0]), ...(qx !== undefined ? [qx] : [])];
     axes = valueAxes(ctx, [minOf(xs), maxOf(xs)], yData, { x: xRange(ctx.raw) });
     const decimals = xDecimals(axes);
     xLabel = (v) => formatNumber(v, decimals, ctx.hass);
@@ -494,6 +508,7 @@ export function renderXY(ctx: ChartContext, kind: XYKind, now = Date.now()): Tem
       overlay: html`${layout.header === 'over' ? headerOver(header) : nothing}
       ${joined && connectOptions(ctx.raw).arrows ? connectArrows(joined, width, plotHeight(layout.compact)) : nothing}
       ${rings.length ? html`<div class="fit-now-layer" aria-hidden="true">${rings}</div>` : nothing}
+      ${quads ? quadrantLayer(quads, qx === undefined ? undefined : scales.x(qx) / VIEW_W, qy === undefined ? undefined : scales.y(qy) / VIEW_H) : nothing}
       ${mark ? markTooltip(mark, frame, kind, against, ctx, width) : nothing}`,
       hover: tooltip
         ? pickHandlers(ctx, (fx, fy, w, h) =>
@@ -550,6 +565,7 @@ export const xyStyles = css`
   ${connectStyles}
   ${gridStyles}
   ${tooltipStyles}
+  ${quadrantStyles}
   ${layoutStyles}
   ${pickStyles}
   .plot .dots,
@@ -719,6 +735,7 @@ const FIELDS: Record<XYKind, FieldBinding[]> = {
     { name: 'scatter_connect', path: ['connect'], default: false },
     { name: 'scatter_connect_arrows', path: ['arrows'], default: false },
     ...X_RANGE_FIELDS,
+    ...QUADRANT_FIELDS,
     ...XY_AXES_FIELDS,
     ...LAYOUT_FIELDS,
   ],
@@ -777,6 +794,7 @@ export function xyEditor(kind: XYKind) {
             { name: 'jitter', selector: px(JITTER_LIMITS[0], JITTER_LIMITS[1]) },
           ]),
       ...(byTime ? [] : X_RANGE_SCHEMA),
+      ...(kind === 'scatter' && !byTime ? QUADRANT_SCHEMA : []),
       ...xyAxesSchema(ctx.hass),
       ...layoutSchema(ctx.hass, false),
     ]);
