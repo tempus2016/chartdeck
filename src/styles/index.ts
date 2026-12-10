@@ -41,6 +41,7 @@ import { streamgraph } from './streamgraph';
 import { horizon } from './horizon';
 import { candlestick } from './candlestick';
 import { violin } from './violin';
+import { ridgeline } from './ridgeline';
 import { beeswarm } from './beeswarm';
 import { stripPlot } from './strip-plot';
 import { sankey } from './sankey';
@@ -187,6 +188,7 @@ export const STYLES: Record<StyleName, StyleModule> = {
   horizon,
   candlestick,
   violin,
+  ridgeline,
   beeswarm,
   strip_plot: stripPlot,
   sankey,

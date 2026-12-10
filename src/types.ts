@@ -42,6 +42,7 @@ export type StyleName =
   | 'horizon'
   | 'candlestick'
   | 'violin'
+  | 'ridgeline'
   | 'beeswarm'
   | 'strip_plot'
   | 'sankey'
@@ -96,6 +97,7 @@ export const STYLE_NAMES: StyleName[] = [
   'horizon',
   'candlestick',
   'violin',
+  'ridgeline',
   'beeswarm',
   'strip_plot',
   'sankey',

@@ -17,6 +17,7 @@ export const CONDITION_STYLES = [
   'streamgraph',
   'beeswarm',
   'violin',
+  'ridgeline',
   'histogram',
   'heatmap',
   'dumbbell',
