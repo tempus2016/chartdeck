@@ -33,6 +33,7 @@ import { groupedBars } from './grouped-bars';
 import { bullet } from './bullet';
 import { lollipop } from './lollipop';
 import { waterfall } from './waterfall';
+import { paretoChart } from './pareto';
 import { slope } from './slope';
 import { dumbbell } from './dumbbell';
 import { rangeArea } from './range-area';
@@ -178,6 +179,7 @@ export const STYLES: Record<StyleName, StyleModule> = {
   bullet,
   lollipop,
   waterfall,
+  pareto: paretoChart,
   slope,
   dumbbell,
   range_area: rangeArea,
