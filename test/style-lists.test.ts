@@ -12,6 +12,7 @@ const FRAME_CHARTS = [
   'combined',
   'range_area',
   'sparkline',
+  'horizon',
   'streamgraph',
   'beeswarm',
   'violin',

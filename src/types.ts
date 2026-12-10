@@ -39,6 +39,7 @@ export type StyleName =
   | 'range_area'
   | 'sparkline'
   | 'streamgraph'
+  | 'horizon'
   | 'candlestick'
   | 'violin'
   | 'beeswarm'
@@ -92,6 +93,7 @@ export const STYLE_NAMES: StyleName[] = [
   'range_area',
   'sparkline',
   'streamgraph',
+  'horizon',
   'candlestick',
   'violin',
   'beeswarm',

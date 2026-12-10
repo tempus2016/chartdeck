@@ -212,7 +212,7 @@ function hoverLayer(rows: Row[], frame: HistoryFrame, ctx: ChartContext, plotPx:
   </div>`;
 }
 
-function timeAxis(frame: HistoryFrame, ctx: ChartContext, plotPx: number) {
+export function timeAxis(frame: HistoryFrame, ctx: ChartContext, plotPx: number) {
   const count = Math.max(2, Math.min(8, Math.round(plotPx / TIME_LABEL_PX)));
   const offset = zoneOffset(timeZoneOf(ctx.hass));
   const { unit, ticks } = timeTicks(frame.range, count, offset);
