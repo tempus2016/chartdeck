@@ -2,7 +2,7 @@ import { css, html, nothing, svg } from 'lit';
 import { baseColor, solidColor } from '../bands';
 import { centerContent, customAngles, gaugeAngles, angleAt, arcBox, union } from '../gauge';
 import { arcPath, polar, sweepAngles } from '../geometry';
-import { iconOverride } from '../resolve';
+import { iconOverride, shortValueText } from '../resolve';
 import { fitStatusText } from '../status-text';
 import { ghostFor, ghostMarks, ghostStyles } from '../gauge-ghost';
 import { etaLine } from '../eta';
@@ -28,6 +28,9 @@ const STROKE = 11;
 
 /** A short plain number for inline style (no float noise, no -0). */
 const num = (x: number) => String(Math.round(x * 1000) / 1000 + 0);
+
+/** Smallest centre value, px, before the number shortens instead. */
+const MIN_VALUE_PX = 10;
 
 /**
  * Centre value size: 22 when it fits, smaller for long numbers. At about half an em per
@@ -201,7 +204,12 @@ export function radialStyle(sweep: 360 | 270): ValueStyleModule {
       const solid = solidColor(e.band.color);
       const paint = canPaint(solid) ? `url(#${id}) ${solid}` : `url(#${id})`;
       const shift = show.icon ? 6 : 0;
-      const size = valueFontSize(e.valueText);
+      // A number too long to read in the hollow (a 13-digit meter) shows short: 4.8T, full in a tooltip.
+      const valueText =
+        valueFontSize(e.valueText) < MIN_VALUE_PX
+          ? shortValueText(e, hass, Math.floor(124 / MIN_VALUE_PX))
+          : e.valueText;
+      const size = valueFontSize(valueText);
       let tick = nothing as unknown;
       if (show.target && e.targetPosition !== null && e.available) {
         const deg = angleAt(angles, e.targetPosition);
@@ -261,7 +269,7 @@ export function radialStyle(sweep: 360 | 270): ValueStyleModule {
                         y=${CY + 4 + shift}
                         text-anchor="middle"
                         style=${size < 22 ? `font-size: ${size}px` : nothing}
-                      >${e.valueText}</text>
+                      >${valueText}${valueText === e.valueText ? nothing : svg`<title>${e.display}</title>`}</text>
                       <text class="unit" x=${CX} y=${CY + 20 + shift} text-anchor="middle">${e.unit}</text>`
                         : nothing
                   }`

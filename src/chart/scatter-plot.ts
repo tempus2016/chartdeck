@@ -13,7 +13,7 @@ import {
   layoutSchema,
 } from '../editor/chart-editors';
 import type { FieldBinding } from '../editor/schemas';
-import { formatNumber, withUnit } from '../format';
+import { TICK_CHARS, fitNumber, formatNumber, withUnit } from '../format';
 import type { Point } from '../history/types';
 import { localize } from '../localize';
 import type { ChartContext, ChartEditorContext, EntityFields } from '../styles/index';
@@ -421,7 +421,7 @@ export function renderXY(ctx: ChartContext, kind: XYKind, now = Date.now()): Tem
     const xs = [...all.map((m) => m.v[0]), ...nows.map((n) => n.v[0]), ...(qx !== undefined ? [qx] : [])];
     axes = valueAxes(ctx, [minOf(xs), maxOf(xs)], yData, { x: xRange(ctx.raw) });
     const decimals = xDecimals(axes);
-    xLabel = (v) => formatNumber(v, decimals, ctx.hass);
+    xLabel = (v) => fitNumber(v, decimals, ctx.hass, TICK_CHARS);
   }
   const { scales } = axes;
   const width = plotWidth(ctx) || 1;

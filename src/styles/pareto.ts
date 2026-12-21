@@ -8,7 +8,7 @@ import type { Pareto, ParetoBar } from '../chart/pareto';
 import { TOUCH_LINGER_MS, tooltipSide, tooltipStyles } from '../chart/tooltip';
 import { cachedSchema, chartForm } from '../editor/chart-editors';
 import type { FieldBinding } from '../editor/schemas';
-import { formatNumber, withUnit } from '../format';
+import { fitNumber, formatNumber, withUnit } from '../format';
 import { localize } from '../localize';
 import type { ResolvedEntity } from '../resolve';
 import type { CardConfig } from '../types';
@@ -17,6 +17,8 @@ import type { ChartContext, ChartEditorContext, ChartStyleModule } from './index
 /** Room the value labels left of the plot and the percentages right of it take, px. */
 const LEFT_AXIS_PX = 40;
 const RIGHT_AXIS_PX = 40;
+/** Characters a value label fits in `LEFT_AXIS_PX`; longer ones shorten (4.8T). */
+const AXIS_CHARS = 5;
 /** Card padding either side, px. */
 const CARD_PAD_PX = 32;
 /** Members of Other listed by name in its tooltip before "and n more". */
@@ -148,15 +150,18 @@ function footer(ctx: ChartContext, result: Pareto, threshold: number, totalText:
         ? localize(hass, 'pareto_summary', { n: result.vital, of: result.counted, share: percent, total: totalText })
         : localize(hass, 'pareto_total', { total: totalText });
   }
-  const left = result.dropped.map((i) => ctx.items[i].name);
-  if (!summary && !left.length) return html``;
+  // Left out for having no number, or (with one) for being below zero: a Pareto adds up shares.
+  const dropped = result.dropped.map((i) => ctx.items[i]);
+  const none = dropped.filter((e) => !e.available).map((e) => e.name);
+  const negative = dropped.filter((e) => e.available).map((e) => e.name);
+  const line = (key: string, names: string[]) =>
+    names.length
+      ? html`<div class="pareto-left-out">${localize(hass, key, { names: names.join(', ') })}</div>`
+      : nothing;
+  if (!summary && !dropped.length) return html``;
   return html`<div class="pareto-foot">
-    ${summary ? html`<div class="pareto-summary">${summary}</div>` : nothing}
-    ${
-      left.length
-        ? html`<div class="pareto-left-out">${localize(hass, 'pareto_left_out', { names: left.join(', ') })}</div>`
-        : nothing
-    }
+    ${summary ? html`<div class="pareto-summary">${summary}</div>` : nothing} ${line('pareto_left_out', none)}
+    ${line('pareto_left_out_negative', negative)}
   </div>`;
 }
 
@@ -243,7 +248,9 @@ function drawing(ctx: ChartContext): TemplateResult {
         <div class="pareto-axis left" aria-hidden="true">
           ${axis.ticks.map(
             (t) =>
-              html`<span style="bottom:${at(t) * 100}%">${formatNumber(t, Math.max(0, axis.decimals), hass)}</span>`,
+              html`<span style="bottom:${at(t) * 100}%"
+                >${fitNumber(t, Math.max(0, axis.decimals), hass, AXIS_CHARS)}</span
+              >`,
           )}
         </div>
         <div

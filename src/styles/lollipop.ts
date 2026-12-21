@@ -2,12 +2,18 @@ import { css, html, nothing, svg } from 'lit';
 import { cachedSchema, chartForm, choice } from '../editor/chart-editors';
 import { entityMark, markStyles } from '../chart/marks';
 import { localize } from '../localize';
+import { shortDisplay } from '../resolve';
 import type { ResolvedEntity } from '../resolve';
 import type { ChartContext, ChartEditorContext, ChartStyleModule } from './index';
 import type { CardConfig } from '../types';
 
 export const ORIENTATIONS = ['vertical', 'horizontal'] as const;
 export type Orientation = (typeof ORIENTATIONS)[number];
+
+/** A reading over its stem: a long number shortens (4.8T B) so neighbouring tips don't collide. */
+function tipText(e: ResolvedEntity, ctx: ChartContext): string {
+  return shortDisplay(e, ctx.hass, 9);
+}
 
 /** The stem, dot and target ring, placed by the entity's drawing variables. */
 function stick(e: ResolvedEntity, ctx: ChartContext, withValue: boolean) {
@@ -19,7 +25,7 @@ function stick(e: ResolvedEntity, ctx: ChartContext, withValue: boolean) {
           ? html`<div class="stem"></div>
               ${show.target && e.targetPosition !== null ? html`<div class="target"></div>` : nothing}
               <div class="dot"></div>
-              ${withValue && show.value ? html`<span class="value tip">${e.display}</span>` : nothing}`
+              ${withValue && show.value ? html`<span class="value tip" title=${e.display}>${tipText(e, ctx)}</span>` : nothing}`
           : withValue
             ? html`<span class="value tip">${e.display}</span>`
             : nothing
@@ -89,6 +95,7 @@ export const lollipop: ChartStyleModule = {
     .style-lollipop .vertical .pop {
       flex: 1 1 0;
       min-width: 0;
+      container-type: inline-size;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -127,6 +134,11 @@ export const lollipop: ChartStyleModule = {
       left: 0;
       bottom: calc(var(--pos) * 100% + 10px);
       transform: translateX(-50%);
+      /* No wider than its column, so tips side by side never overlap: the unit wraps under. */
+      width: max-content;
+      max-width: 100cqi;
+      box-sizing: border-box;
+      text-align: center;
       font-size: 0.875em;
       line-height: 1.2;
       padding: 0 3px;

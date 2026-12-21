@@ -37,6 +37,26 @@ export function formatNumber(value: number, decimals: number, hass?: HomeAssista
   return text;
 }
 
+/** Characters a tick along a numeric axis keeps before it shortens: five or so ticks share a card's width. */
+export const TICK_CHARS = 7;
+
+/**
+ * A number for a label with room for about `maxChars` characters: as `formatNumber` gives it when
+ * that fits, else in the language's short form ("4.8T", "4,8 Bio."), so a big reading never runs
+ * out of its gutter or into the next label.
+ */
+export function fitNumber(value: number, decimals: number, hass: HomeAssistant | undefined, maxChars: number): string {
+  const full = formatNumber(value, decimals, hass);
+  // Below a thousand the short form only drops decimals (0.0004 would read 0): keep it whole.
+  if (full.length <= maxChars || Math.abs(value) < 1000) return full;
+  const { locale } = localeOptions(hass);
+  const short = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+  // Still too long: drop the decimal too (22B for 21.6B).
+  return short.length <= maxChars
+    ? short
+    : new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 0 }).format(value);
+}
+
 /** Money units made by `moneyUnit`: the symbol before and after the number, as the language writes it. */
 const MONEY = new Map<string, { prefix: string; suffix: string }>();
 

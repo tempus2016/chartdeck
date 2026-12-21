@@ -15,7 +15,7 @@ import type { HistoryFrame } from '../chart/frame';
 import { padDomain } from '../chart/scale';
 import { ROLLING_HISTORY_FIELDS, cachedSchema, chartForm, choice, rollingHistorySchema } from '../editor/chart-editors';
 import type { FieldBinding } from '../editor/schemas';
-import { formatNumber } from '../format';
+import { fitNumber, formatNumber } from '../format';
 import { parsePeriod, rollingRange } from '../history/period';
 import type { Period } from '../history/period';
 import { localize } from '../localize';
@@ -376,8 +376,9 @@ export const slope: ChartStyleModule = {
     // Missing entities have no unit; they shouldn't stop the others sharing one.
     const units = new Set(rows.filter((r) => r.entity.stateObj).map((r) => r.entity.unit));
     const sharedUnit = units.size === 1 ? [...units][0] : undefined;
-    const fmt = (r: Row, v: number) => {
-      const n = formatNumber(v, r.entity.decimals, hass);
+    const fmt = (r: Row, v: number, short = false) => {
+      // On the plot a long number shortens (4.8T) to fit its label column; the aria label keeps it whole.
+      const n = short ? fitNumber(v, r.entity.decimals, hass, 9) : formatNumber(v, r.entity.decimals, hass);
       return sharedUnit !== undefined || !r.entity.unit ? n : `${n} ${r.entity.unit}`;
     };
 
@@ -420,7 +421,7 @@ export const slope: ChartStyleModule = {
           r.from !== null
             ? html`<span class="dot from" style="top:${y(r.from)}px;background:${r.color}"></span>
                 <span class="lbl from" style="top:${leftY.get(r)}px"
-                  >${name(r.entity.name)}${show.value ? html`<span class="value">${fmt(r, r.from)}</span>` : nothing}</span
+                  >${name(r.entity.name)}${show.value ? html`<span class="value">${fmt(r, r.from, true)}</span>` : nothing}</span
                 >`
             : nothing
         }
@@ -428,7 +429,7 @@ export const slope: ChartStyleModule = {
           r.to !== null
             ? html`<span class="dot to" style="top:${y(r.to)}px;background:${r.color}"></span>
                 <span class="lbl to" style="top:${rightY.get(r)}px"
-                  >${show.value ? html`<span class="value">${fmt(r, r.to)}</span>` : nothing}${name(r.entity.name)}${
+                  >${show.value ? html`<span class="value">${fmt(r, r.to, true)}</span>` : nothing}${name(r.entity.name)}${
                     pct ? html`<span class="pct" style="color:${r.color}">${pct}</span>` : nothing
                   }</span
                 >`

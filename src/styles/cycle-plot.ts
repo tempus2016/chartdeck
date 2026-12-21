@@ -1,3 +1,4 @@
+import { sharedUnit } from '../chart/parts';
 import { css, html, nothing, svg } from 'lit';
 import type { TemplateResult } from 'lit';
 import { hour12Of, valueAxis } from '../chart/axes';
@@ -20,7 +21,7 @@ import { tooltipEnabled, tooltipStyles, validateTooltipOptions } from '../chart/
 import { pickHandlers, pickTooltip, pickedIndex, stopPick } from '../chart/xy';
 import { HISTORY_FIELDS, cachedSchema, chartForm, choice } from '../editor/chart-editors';
 import type { FieldBinding } from '../editor/schemas';
-import { formatNumber, withUnit } from '../format';
+import { fitNumber, formatNumber, withUnit } from '../format';
 import { AGGREGATES } from '../history/group';
 import { localize } from '../localize';
 import type { CardConfig, HomeAssistant } from '../types';
@@ -275,7 +276,8 @@ function drawCycle(frame: HistoryFrame, ctx: ChartContext, o: CycleOptions): Tem
   }
   const grid = `grid-template-columns:repeat(${cols}, minmax(0, 1fr));grid-auto-rows:${rowPx}px`;
   const ticks = axis.ticks.filter((v) => v >= lo && v <= hi);
-  const unit = frame.series[0].entity.unit;
+  // Series in different units share no unit: the axis then shows bare numbers.
+  const unit = sharedUnit(frame.series.map((s) => s.entity));
   const label = localize(hass, 'chart_aria', {
     style: localize(hass, 'editor_style_cycle_plot'),
     names: frame.series.map((s) => s.entity.name).join(', '),
@@ -303,7 +305,7 @@ function drawCycle(frame: HistoryFrame, ctx: ChartContext, o: CycleOptions): Tem
               ${ticks.map(
                 (v) =>
                   html`<span class="cy-tick" style="top:calc(${top}px + ${y(v) / PH} * (100% - ${top}px))"
-                    >${formatNumber(v, axis.decimals, hass)}</span
+                    >${fitNumber(v, axis.decimals, hass, 5)}</span
                   >`,
               )}
               ${r === 0 && top > 0 && unit ? html`<span class="cy-unit">${unit}</span>` : nothing}

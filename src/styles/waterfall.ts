@@ -6,7 +6,8 @@ import type { HistoryFrame } from '../chart/frame';
 import { ROLLING_HISTORY_FIELDS, cachedSchema, chartForm, choice, rollingHistorySchema } from '../editor/chart-editors';
 import { entityOptionsForm } from '../editor/entity-options';
 import type { FieldBinding } from '../editor/schemas';
-import { formatNumber, withUnit } from '../format';
+import { fitNumber, formatNumber, withUnit } from '../format';
+import { chartWidth, stopChartWidth } from '../chart/grid';
 import type { Point } from '../history/types';
 import { localize } from '../localize';
 import type { ResolvedEntity } from '../resolve';
@@ -102,6 +103,8 @@ const HEADROOM = { vertical: 0.14, horizontal: 0.24 };
 interface Placed extends WaterfallBar {
   name: string;
   label: string;
+  /** The label as drawn: shortened (+4.8T) when it is wider than its column. */
+  short: string;
   entity?: ResolvedEntity;
 }
 
@@ -118,6 +121,18 @@ function placeBars(ctx: ChartContext, frame: HistoryFrame | undefined): Placed[]
   const steps = items.map((e, index) => ({ value: stepValue(e, index), index })).slice(fromFirst ? 1 : 0);
   const { bars } = waterfallBars(start, steps, raw.total !== false);
   const decimals = items[0]?.decimals ?? 1;
+  // Characters a label keeps: a column's width over a digit's (about 6.5 px at this size);
+  // sideways bars have the headroom beyond them instead.
+  const horizontal = raw.orientation === 'horizontal';
+  const budget = horizontal ? 12 : Math.max(4, Math.floor((chartWidth(ctx) - 32) / Math.max(1, bars.length) / 6.5));
+  const fit = (text: string, value: number, places: number, sign: boolean): string => {
+    if (text.length <= budget) return text;
+    // Too wide: first without decimals (+493 for +493.4), then in short form (+21.6B).
+    const room = budget - (sign || value < 0 ? 1 : 0);
+    const whole = formatNumber(Math.abs(value), 0, hass);
+    const n = whole.length <= room ? whole : fitNumber(Math.abs(value), places, hass, room);
+    return sign ? `${value > 0 ? '+' : '−'}${n}` : value < 0 ? `−${n}` : n;
+  };
   return bars.map((b) => {
     const entity = b.index === undefined ? undefined : items[b.index];
     const places = entity?.decimals ?? decimals;
@@ -134,7 +149,12 @@ function placeBars(ctx: ChartContext, frame: HistoryFrame | undefined): Placed[]
       if (!b.missing) label = signed(b.delta, places, hass);
       else label = entity!.available ? localize(hass, 'waterfall_no_readings') : entity!.display;
     }
-    return { ...b, name, label, entity };
+    const short = b.missing
+      ? label
+      : b.kind === 'step'
+        ? fit(label, b.delta, places, true)
+        : fit(label, b.to, b.kind === 'total' ? decimals : places, false);
+    return { ...b, name, label, short, entity };
   });
 }
 
@@ -177,7 +197,7 @@ function drawing(ctx: ChartContext, bars: Placed[]): TemplateResult {
         style=${vars}
       ></div>
       <span class="bar-label ${b.missing ? 'missing' : ''} ${b.kind}" style=${vars}
-        >${b.missing && !horizontal ? '\u2013' : b.label}</span
+        >${b.missing && !horizontal ? '\u2013' : b.short}</span
       >
       ${next ? html`<div class="connector" style=${next}></div>` : nothing}`;
   });
@@ -421,7 +441,10 @@ export const waterfall: ChartStyleModule = {
     }
   },
   editor: waterfallEditor,
-  disconnect: disconnectHistory,
+  disconnect(host) {
+    disconnectHistory(host);
+    stopChartWidth(host);
+  },
   render(ctx) {
     let frame: HistoryFrame | undefined;
     if (needsHistory(ctx.raw)) {

@@ -1,3 +1,4 @@
+import { leftOutLists } from '../chart/parts';
 import { css, html, nothing, svg } from 'lit';
 import type { TemplateResult } from 'lit';
 import { baseColor, onFillText } from '../bands';
@@ -154,18 +155,7 @@ function render(ctx: ChartContext): TemplateResult {
   const mode = (ctx.raw.segment_labels as MekkoLabels | undefined) ?? 'percent';
   const { show } = ctx.config;
   const unit = sharedUnit(ctx.items);
-  const noReading = ctx.items.map((e, index) => ({ e, index })).filter(({ e }) => !e.available);
-  const missing = noReading.length
-    ? html`<div class="mekko-missing">
-        <span>${localize(ctx.hass, 'treemap_no_reading')}</span>
-        ${noReading.map(
-          ({ e, index }) =>
-            html`<span class="entity" data-index=${index} tabindex="0" aria-label=${e.label}
-              >${e.name} (${e.display})</span
-            >`,
-        )}
-      </div>`
-    : nothing;
+  const missing = leftOutLists(ctx, 'mekko-missing', 'treemap_no_reading');
   if (!layout.columns.length) {
     return html`<div class="chart-message">${localize(ctx.hass, 'treemap_empty')}</div>
       ${missing}`;
@@ -212,8 +202,9 @@ function render(ctx: ChartContext): TemplateResult {
         ? html`<div class="mekko-legend" aria-hidden="true">
             ${layout.categories.map(
               (c, i) =>
-                html`<span class="mekko-key"
-                  ><span class="dot" style="background:${baseColor(colors[i])}"></span>${c}</span
+                html`<span class="mekko-key" title=${c}
+                  ><span class="dot" style="background:${baseColor(colors[i])}"></span
+                  ><span class="mekko-key-name">${c}</span></span
                 >`,
             )}
           </div>`
@@ -309,8 +300,18 @@ export const marimekko: ChartStyleModule = {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      max-width: 100%;
+      min-width: 0;
+    }
+    /* A long name (or a raw entity id) ends in an ellipsis instead of running off the card. */
+    .mekko-key-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .mekko-key .dot {
+      flex: none;
       width: 10px;
       height: 10px;
       border-radius: 2px;

@@ -1,3 +1,4 @@
+import { leftOutLists } from '../chart/parts';
 import { css, html, nothing, svg } from 'lit';
 import type { TemplateResult } from 'lit';
 import { baseColor, onFillText } from '../bands';
@@ -364,7 +365,6 @@ export const treemap: ChartStyleModule = {
       ? tree.children.filter((c) => c.value > 0).findIndex((c) => c.name === view.path[0])
       : undefined;
     const { groups, leaves } = treemapLayout(root, width, HEIGHT, family);
-    const noReading = ctx.items.map((e, index) => ({ e, index })).filter(({ e }) => !e.available);
     const sum = unit !== undefined && ctx.config.show.value && root.value > 0 ? totalText(root.value, ctx, unit) : '';
     const total = sum && !view.path.length ? localize(ctx.hass, 'treemap_total', { value: sum }) : '';
     const label = localize(ctx.hass, 'treemap_aria', {
@@ -378,18 +378,6 @@ export const treemap: ChartStyleModule = {
       : html`<div class="treemap-message">${localize(ctx.hass, 'treemap_empty')}</div>`;
     return html`${drillBar(ctx, tree, view, sum)}
     ${total ? html`<div class="treemap-head"><span class="treemap-total">${total}</span></div>` : nothing} ${body}
-    ${
-      noReading.length
-        ? html`<div class="treemap-missing">
-            <span>${localize(ctx.hass, 'treemap_no_reading')}</span>
-            ${noReading.map(
-              ({ e, index }) =>
-                html`<span class="entity" data-index=${index} tabindex="0" aria-label=${e.label}
-                  >${e.name} (${e.display})</span
-                >`,
-            )}
-          </div>`
-        : nothing
-    }`;
+    ${leftOutLists(ctx, 'treemap-missing', 'treemap_no_reading')}`;
   },
 };

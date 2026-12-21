@@ -1,8 +1,9 @@
+import { chartWidth, stopChartWidth } from '../chart/grid';
 import { css, html, nothing, svg } from 'lit';
 import type { SVGTemplateResult, TemplateResult } from 'lit';
 import { seriesColor } from '../chart/colors';
 import { groupPath, parseGroupBy, splitGroup, validateGroups } from '../chart/hierarchy';
-import { axisAngle, labelAnchor, polar, polygonPoints } from '../chart/polar';
+import { axisAngle, fitLabel, fitValue, labelAnchor, labelRoom, polar, polygonPoints } from '../chart/polar';
 import { cachedSchema, chartForm, choice } from '../editor/chart-editors';
 import { entityOptionsForm } from '../editor/entity-options';
 import { GROUP_FIELDS, HIERARCHY_LABELS, entityGroupsForm, groupBySchema, withGroupList } from '../editor/group-fields';
@@ -127,6 +128,8 @@ function grid(n: number): SVGTemplateResult {
 
 function axisLabels(model: RadarModel, ctx: ChartContext, single: boolean): SVGTemplateResult {
   const n = model.axes.length;
+  // The plot is drawn 1:1 at its fixed height, so a card wider than the view box gives labels more room.
+  const halfW = Math.max(HALF_W, (chartWidth(ctx) - 32) / 2);
   const showValue = single && ctx.config.show.value;
   return svg`${model.axes.map((axis, i) => {
     const angle = axisAngle(i, n);
@@ -136,11 +139,20 @@ function axisLabels(model: RadarModel, ctx: ChartContext, single: boolean): SVGT
     const below = Math.cos(angle) < -0.2;
     const lines = showValue && axis.entity ? 2 : 1;
     const dy = below ? 10 : Math.abs(Math.cos(angle)) <= 0.2 ? 4 - (lines - 1) * 6 : -(lines - 1) * 12;
+    // A long name (or a raw entity id) is cut to the space left before the card's edge.
+    const room = labelRoom(x, anchor, halfW);
+    const name = fitLabel(axis.name, room, 12);
     return svg`<text class="axis-label" x=${x} y=${y + dy} text-anchor=${anchor}>
-      ${ctx.config.show.name || !showValue ? svg`<tspan>${axis.name}</tspan>` : nothing}
+      ${name === axis.name ? nothing : svg`<title>${axis.name}</title>`}
+      ${ctx.config.show.name || !showValue ? svg`<tspan>${name}</tspan>` : nothing}
       ${
         showValue && axis.entity
-          ? svg`<tspan class="axis-value ${axis.entity.available ? '' : 'muted'}" x=${x} dy="13">${axis.entity.display}</tspan>`
+          ? svg`<tspan class="axis-value ${axis.entity.available ? '' : 'muted'}" x=${x} dy="13">${fitValue(
+              axis.entity,
+              room,
+              12,
+              ctx.hass,
+            )}</tspan>`
           : nothing
       }
     </text>`;
@@ -200,6 +212,11 @@ export const radar: ChartStyleModule = {
       fill: none;
       stroke: var(--divider-color, rgba(127, 127, 127, 0.25));
       stroke-width: 1;
+    }
+    /* Anchors are placed left to right: an RTL page would flip start and end and push labels
+       over the plot (the text itself still reads right to left). */
+    .radar-plot text {
+      direction: ltr;
     }
     .radar-plot .axis-label {
       fill: var(--secondary-text-color);
@@ -285,6 +302,7 @@ export const radar: ChartStyleModule = {
     });
   },
   editor: radarEditor,
+  disconnect: stopChartWidth,
   render(ctx) {
     const model = radarModel(ctx.items, ctx.raw, ctx.hass);
     const n = model.axes.length;

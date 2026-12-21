@@ -2,7 +2,7 @@ import { bandFor } from './bands';
 import { mergeEntity } from './config';
 import { matchEntities } from './fill';
 import { conditionEntities } from './history/condition';
-import { defaultDecimals, formatNumber, withUnit } from './format';
+import { defaultDecimals, fitNumber, formatNumber, withUnit } from './format';
 import { formulaEntities, formulaOf, sharedUnit } from './formula';
 import type { Formula } from './formula';
 import { formulaNow } from './history/fetch';
@@ -228,6 +228,31 @@ function resolveOne(entity: MergedEntity, hass: HomeAssistant): ResolvedEntity {
     ...(formula ? { formula: formulaKind(formula, hass) } : {}),
     ...(entity.eta?.target !== undefined ? { etaTarget: resolveLimit(entity.eta.target, hass, 'limit', unit) } : {}),
   };
+}
+
+/** Whether the entity shows its number (not a mapped state's word or a status) as its reading. */
+function isNumberReading(e: ResolvedEntity, hass: HomeAssistant | undefined): boolean {
+  return (
+    e.available &&
+    e.value !== null &&
+    e.valueText === formatNumber(e.value, e.decimals, hass) &&
+    e.display === withUnit(e.valueText, e.unit)
+  );
+}
+
+/**
+ * The entity's reading for a tight label: `display` as it is when it has `maxChars` or fewer, or
+ * when it is a word (a mapped state, "Unavailable"); else its number shortened (4.8T kWh).
+ */
+export function shortDisplay(e: ResolvedEntity, hass: HomeAssistant | undefined, maxChars: number): string {
+  if (e.display.length <= maxChars || !isNumberReading(e, hass)) return e.display;
+  return withUnit(fitNumber(e.value as number, e.decimals, hass, Math.max(4, maxChars - e.unit.length - 1)), e.unit);
+}
+
+/** The number alone, shortened the same way: `valueText` unless it is longer than `maxChars`. */
+export function shortValueText(e: ResolvedEntity, hass: HomeAssistant | undefined, maxChars: number): string {
+  if (e.valueText.length <= maxChars || !isNumberReading(e, hass)) return e.valueText;
+  return fitNumber(e.value as number, e.decimals, hass, maxChars);
 }
 
 /** Ids the card's include rule adds, leaving out ones already listed. */

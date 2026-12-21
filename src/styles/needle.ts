@@ -1,6 +1,7 @@
 import { css, html, nothing, svg } from 'lit';
+import type { SVGTemplateResult } from 'lit';
 import { baseColor } from '../bands';
-import { formatNumber } from '../format';
+import { fitNumber, formatNumber } from '../format';
 import {
   angleAt,
   arcBox,
@@ -20,7 +21,8 @@ import { etaLine } from '../eta';
 import { fitStatusText } from '../status-text';
 import type { ResolvedBand } from '../types';
 import type { ValueStyleModule } from './index';
-import { iconOverride } from '../resolve';
+import { iconOverride, shortDisplay } from '../resolve';
+import type { ResolvedEntity } from '../resolve';
 
 const CX = 65;
 const CY = 66;
@@ -81,6 +83,17 @@ function statusLines(text: string, width: number, max: number, min: number, last
 }
 
 /** Half-circle gauge: banded arc, ticks, and a needle that overshoots into place. */
+/** Characters of value that fit across the dial at 15 px. */
+const VALUE_CHARS = 15;
+
+/** The reading under the hub: shortened (4.8T B) when it is wider than the dial, full in a tooltip. */
+function valueText(e: ResolvedEntity, hass: Parameters<typeof formatNumber>[2], y: number): SVGTemplateResult {
+  const short = shortDisplay(e, hass, VALUE_CHARS);
+  return svg`<text class="value" x=${CX} y=${y} text-anchor="middle">${short}${
+    short === e.display ? nothing : svg`<title>${e.display}</title>`
+  }</text>`;
+}
+
 export const needle: ValueStyleModule = {
   layout: 'tiles',
   group: 'gauges',
@@ -216,7 +229,7 @@ export const needle: ValueStyleModule = {
       const deg = at((v - e.min) / range);
       const [x, y] = polar(CX, CY, labelR, deg);
       const { anchor, dy } = labelPlacement(deg);
-      return svg`<text class="tick-label" x=${x.toFixed(2)} y=${y.toFixed(2)} dy="${dy}em" text-anchor=${anchor}>${formatNumber(v, tickDecimals(v, step), hass)}</text>`;
+      return svg`<text class="tick-label" x=${x.toFixed(2)} y=${y.toFixed(2)} dy="${dy}em" text-anchor=${anchor}>${fitNumber(v, tickDecimals(v, step), hass, 6)}</text>`;
     });
     let mark: unknown = nothing;
     if (show.target && e.targetPosition !== null && e.available) {
@@ -260,7 +273,7 @@ export const needle: ValueStyleModule = {
           e.available
             ? show.value
               ? center.kind === 'value'
-                ? svg`<text class="value" x=${CX} y=${valueY} text-anchor="middle">${e.display}</text>`
+                ? valueText(e, hass, valueY)
                 : center.kind === 'text'
                   ? svg`<text
                       class="center-text"
@@ -326,7 +339,7 @@ function drawingBox(
     const [x, y] = polar(CX, CY, layout.labelR, deg);
     const { anchor, dy } = labelPlacement(deg);
     // About 0.6 em per character for these digits.
-    const width = formatNumber(v, tickDecimals(v, step), hass).length * LABEL_SIZE * 0.6;
+    const width = fitNumber(v, tickDecimals(v, step), hass, 6).length * LABEL_SIZE * 0.6;
     const left = anchor === 'start' ? x : anchor === 'end' ? x - width : x - width / 2;
     const base = y + dy * LABEL_SIZE;
     boxes.push({ x0: left, y0: base - LABEL_SIZE, x1: left + width, y1: base + 2 });

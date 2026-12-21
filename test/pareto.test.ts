@@ -215,7 +215,11 @@ describe('pareto chart', () => {
     expect(other.hasAttribute('tabindex')).toBe(false);
     expect(qa(card, '.pareto-threshold')).toHaveLength(0);
     expect(text(card, '.pareto-summary')).toEqual(['124.0 W in all']);
-    expect(text(card, '.pareto-left-out')[0]).toMatch(/^Left out \(no value\): Off, Minus, sensor\.missing/);
+    // No reading and below zero are told apart: a negative reading has a value, it just can't be a share.
+    expect(text(card, '.pareto-left-out')).toEqual([
+      expect.stringMatching(/^Left out \(no value\): Off, sensor\.missing/),
+      'Left out (below zero): Minus',
+    ]);
   });
 
   it('says so when nothing has a value or everything is zero', async () => {

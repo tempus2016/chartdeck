@@ -390,7 +390,9 @@ function round(n: number): number {
 export function sectorPath(r0: number, r1: number, a0: number, a1: number): string {
   if (r1 <= 0 || a1 <= a0) return '';
   const inner = Math.max(0, r0);
-  if (a1 - a0 >= TAU - 1e-6) {
+  // Points round to 0.01, so a gap smaller than that at the outer edge would put both ends of
+  // the arc on one point, and SVG draws nothing: draw that slice (99.999 % of a pie) as a full turn.
+  if ((TAU - (a1 - a0)) * r1 < 0.01) {
     const ring = (r: number, sweep: 0 | 1) => {
       const [x0, y0] = polar(r, 0);
       const [x1, y1] = polar(r, Math.PI);

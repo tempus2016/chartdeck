@@ -2,12 +2,16 @@ import { css, html, nothing, svg } from 'lit';
 import { cachedSchema, chartForm, choice } from '../editor/chart-editors';
 import { entityMark, markStyles, rangeFill, rangeSegments, targetText } from '../chart/marks';
 import { localize } from '../localize';
+import { shortDisplay } from '../resolve';
 import type { ResolvedEntity } from '../resolve';
 import type { ChartContext, ChartEditorContext, ChartStyleModule } from './index';
 import type { CardConfig } from '../types';
 
 export const RANGE_MODES = ['shades', 'colours'] as const;
 export type RangeMode = (typeof RANGE_MODES)[number];
+
+/** Characters a value keeps before its number shortens (4.8T B), so the column stays in the card. */
+const VALUE_CHARS = 12;
 
 function bulletRow(e: ResolvedEntity, index: number, ctx: ChartContext, mode: RangeMode) {
   const { show } = ctx.config;
@@ -33,7 +37,7 @@ function bulletRow(e: ResolvedEntity, index: number, ctx: ChartContext, mode: Ra
       ${e.available ? html`<div class="fill"></div>` : nothing}
       ${show.target && e.available && e.targetPosition !== null ? html`<div class="target"></div>` : nothing}
     </div>
-    ${value ? html`<span class="value">${e.display}</span>` : html`<span></span>`}
+    ${value ? html`<span class="value" title=${e.display}>${shortDisplay(e, ctx.hass, VALUE_CHARS)}</span>` : html`<span></span>`}
   `;
   return entityMark(e, index, inner, 'bullet-row');
 }
@@ -102,7 +106,9 @@ export const bullet: ChartStyleModule = {
     }
     .style-bullet .value {
       text-align: right;
-      min-width: calc(var(--cd-value-ch, 4) * 0.62em);
+      white-space: nowrap;
+      /* The card's longest value, up to the 12 characters a value keeps. */
+      min-width: calc(min(var(--cd-value-ch, 4), 12) * 0.62em);
     }
   `,
   thumbnail: () => svg`
