@@ -1,11 +1,13 @@
+import { chartWidth, stopChartWidth } from '../chart/grid';
+import { sharedUnit } from '../chart/parts';
 import { css, html, nothing, svg } from 'lit';
 import type { SVGTemplateResult, TemplateResult } from 'lit';
 import { PALETTE, baseColor } from '../bands';
 import { seriesColor, shade } from '../chart/colors';
-import { axisAngle, labelAnchor, polar, sectorPath } from '../chart/polar';
+import { axisAngle, fitLabel, fitValue, labelAnchor, labelRoom, polar, sectorPath } from '../chart/polar';
 import { cachedSchema, chartForm, choice } from '../editor/chart-editors';
 import type { FieldBinding } from '../editor/schemas';
-import { formatNumber, withUnit } from '../format';
+import { TICK_CHARS, fitNumber, withUnit } from '../format';
 import { localize } from '../localize';
 import type { ResolvedEntity } from '../resolve';
 import type { CardConfig } from '../types';
@@ -56,18 +58,22 @@ function ringLabels(ctx: ChartContext, scale: PolarScale, largest: number): SVGT
   const first = ctx.items.find((e) => e.available);
   // Values only make sense on a shared scale; with per-entity limits each slice has its own.
   if (scale !== 'shared' || !first || largest <= 0) return svg``;
+  // Slices in different units share no unit: the rings then show bare numbers.
+  const unit = sharedUnit(ctx.items);
   // Along the gap between the first two slices, where no slice covers it.
   const angle = ctx.items.length > 1 ? Math.PI / ctx.items.length : 0;
   return svg`${Array.from({ length: RINGS }, (_, k) => {
     const r = (RADIUS * (k + 1)) / RINGS;
     const [x, y] = polar(r, angle);
-    const text = withUnit(formatNumber((largest * (k + 1)) / RINGS, first.decimals, ctx.hass), first.unit);
+    const text = withUnit(fitNumber((largest * (k + 1)) / RINGS, first.decimals, ctx.hass, TICK_CHARS), unit);
     return svg`<text class="ring-label" x=${x + 3} y=${y - 2}>${text}</text>`;
   })}`;
 }
 
 function labels(ctx: ChartContext): SVGTemplateResult {
   const n = ctx.items.length;
+  // The plot is drawn 1:1 at its fixed height, so a card wider than the view box gives labels more room.
+  const halfW = Math.max(HALF_W, (chartWidth(ctx) - 32) / 2);
   const { show } = ctx.config;
   if (!show.name && !show.value) return svg``;
   return svg`${ctx.items.map((e, i) => {
@@ -76,9 +82,18 @@ function labels(ctx: ChartContext): SVGTemplateResult {
     const below = Math.cos(angle) < -0.2;
     const lines = show.name && show.value ? 2 : 1;
     const dy = below ? 10 : Math.abs(Math.cos(angle)) <= 0.2 ? 4 - (lines - 1) * 6 : -(lines - 1) * 13;
-    return svg`<text class="slice-label ${e.available ? '' : 'muted'}" x=${x} y=${y + dy} text-anchor=${labelAnchor(angle)}>
-      ${show.name ? svg`<tspan>${e.name}</tspan>` : nothing}
-      ${show.value ? svg`<tspan class="slice-value" x=${x} dy=${show.name ? 13 : 0}>${e.display}</tspan>` : nothing}
+    const anchor = labelAnchor(angle);
+    // A long name (or a raw entity id) is cut to the space left before the card's edge.
+    const room = labelRoom(x, anchor, halfW);
+    const name = fitLabel(e.name, room, 12);
+    return svg`<text class="slice-label ${e.available ? '' : 'muted'}" x=${x} y=${y + dy} text-anchor=${anchor}>
+      ${name === e.name ? nothing : svg`<title>${e.name}</title>`}
+      ${show.name ? svg`<tspan>${name}</tspan>` : nothing}
+      ${
+        show.value
+          ? svg`<tspan class="slice-value" x=${x} dy=${show.name ? 13 : 0}>${fitValue(e, room, 12, ctx.hass)}</tspan>`
+          : nothing
+      }
     </text>`;
   })}`;
 }
@@ -142,6 +157,11 @@ export const polarArea: ChartStyleModule = {
       stroke-width: 3px;
       stroke-linejoin: round;
     }
+    /* Anchors are placed left to right: an RTL page would flip start and end and push labels
+       over the plot (the text itself still reads right to left). */
+    .polar-plot text {
+      direction: ltr;
+    }
     .polar-plot .slice-label {
       fill: var(--secondary-text-color);
       font-size: 12px;
@@ -197,6 +217,7 @@ export const polarArea: ChartStyleModule = {
     }
   },
   editor: polarAreaEditor,
+  disconnect: stopChartWidth,
   render(ctx) {
     const scale: PolarScale = (ctx.raw.scale as PolarScale | undefined) ?? 'shared';
     const colorBy: PolarColorBy = (ctx.raw.color_by as PolarColorBy | undefined) ?? 'series';

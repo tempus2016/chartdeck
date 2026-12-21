@@ -51,7 +51,12 @@ import { ETA_STYLES } from '../eta';
 import { presetFor } from './bands-editor';
 import { limitMode } from './limit-field';
 import { classDefaults, withClassDefaults } from '../class-defaults';
+import { matchEntities } from '../fill';
 import type { ClassDefaults } from '../class-defaults';
+
+/** Styles that draw a chart for each entity, and how many before the card says it gets tall. */
+const TALL_STYLES = new Set<StyleName>(['heatmap', 'spiral', 'needle', 'pictograph']);
+const MANY_ENTITIES = 12;
 
 /** A rule with at least one key set (an empty `include: {}` doesn't count). */
 function hasRule(rule: unknown): boolean {
@@ -567,7 +572,7 @@ export class ChartdeckCardEditor extends LitElement {
         .numeric=${!isChart(STYLES[(this._config?.style ?? 'bar') as StyleName] ?? STYLES.bar)}
         @value-changed=${this._entitiesChanged}
       ></cd-entities-editor>
-      ${this._rules()}`;
+      ${this._manyHint()} ${this._rules()}`;
   }
 
   /**
@@ -690,6 +695,31 @@ export class ChartdeckCardEditor extends LitElement {
           @value-changed=${(ev: CustomEvent) => this._subChanged([key], ev)}
         ></cd-limit-field>`,
     )}`;
+  }
+
+  /**
+   * Styles that draw a whole chart per entity (a heatmap, a spiral) get very tall with many: past
+   * a dozen shown, say so beside the list, with the way out.
+   */
+  private _manyHint(): TemplateResult | typeof nothing {
+    const config = this._config;
+    const style = (config?.style ?? 'bar') as StyleName;
+    if (!config || !this.hass || !TALL_STYLES.has(style)) return nothing;
+    const listed = (config.entities ?? []).map((e) => (typeof e === 'string' ? e : e.entity));
+    const matched =
+      hasRule(config.include) && config.include
+        ? matchEntities(config.include, config.exclude, this.hass).filter((id) => !listed.includes(id))
+        : [];
+    let count = listed.length + matched.length;
+    if (typeof config.limit === 'number') count = Math.min(count, config.limit);
+    if (count <= MANY_ENTITIES) return nothing;
+    return html`<ha-alert class="notice" data-hint="many" alert-type="info"
+      >${localize(this.hass, 'editor_notice_many', {
+        count,
+        style: this._label(`editor_style_${style}`),
+        limit: this._label('editor_limit'),
+      })}</ha-alert
+    >`;
   }
 
   /** A minimum at or above the maximum leaves nothing to fill: say so where it's set. */

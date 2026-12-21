@@ -1,3 +1,4 @@
+import { sharedUnit } from '../chart/parts';
 import { css, html, nothing, svg } from 'lit';
 import type { TemplateResult } from 'lit';
 import { baseColor, isSafeColor } from '../bands';
@@ -183,7 +184,8 @@ function rowDrawing(row: Row, x: (t: number) => number, height: number, o: Horiz
 /** "Above 20 °C · Below · 1.5 °C per shade", under the rows. */
 function legend(rows: Row[], baseline: number, step: number, o: HorizonOptions, ctx: ChartContext) {
   const first = rows[0].series;
-  const unit = first.entity.unit;
+  // Rows in different units share no unit: the legend then shows bare numbers.
+  const unit = sharedUnit(rows.map((r) => r.series.entity));
   // A typed baseline prints as written (20, not 20.0); an entity's with the series' decimals.
   const decimals = typeof o.baseline === 'number' ? decimalsOf(baseline) : first.entity.decimals;
   const at = withUnit(formatNumber(baseline, decimals, ctx.hass), unit);

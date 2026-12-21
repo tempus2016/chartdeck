@@ -69,7 +69,7 @@ function tile(e: ResolvedEntity, index: number, ctx: ChartContext): TemplateResu
     style=${color ? `--c-start: ${baseColor(color)}` : nothing}
   >
     ${glyph(e.available ? e.position : 0, color)}
-    ${show.value || !e.available ? html`<span class="battery-value">${e.display}</span>` : nothing}
+    ${show.value || !e.available ? html`<span class="battery-value" style="--chars:${e.display.length}">${e.display}</span>` : nothing}
     ${show.name ? html`<span class="battery-name">${e.name}</span>` : nothing} ${etaLine(eta)}
   </div>`;
 }
@@ -92,6 +92,7 @@ export const battery: ChartStyleModule = {
       min-width: 0;
       padding: 4px 2px;
       cursor: pointer;
+      container-type: inline-size;
     }
     .battery .glyph {
       display: block;
@@ -119,11 +120,15 @@ export const battery: ChartStyleModule = {
     :host([static]) .battery .level {
       transition: none;
     }
+    /* A long reading (a 13-digit meter) shrinks to its tile, down to 10 px, then ends in an ellipsis. */
     .battery-value {
-      font-size: 14px;
+      max-width: 100%;
+      font-size: clamp(10px, calc(100cqi / (var(--chars, 6) * 0.6)), 14px);
       font-weight: 500;
       color: var(--primary-text-color);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .battery.unavailable .battery-value {
       font-weight: 400;

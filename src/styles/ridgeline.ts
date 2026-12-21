@@ -1,3 +1,4 @@
+import { sharedUnit } from '../chart/parts';
 import { css, html, nothing, svg } from 'lit';
 import type { TemplateResult } from 'lit';
 import { baseColor } from '../bands';
@@ -40,7 +41,7 @@ import {
   historyVariant,
 } from '../editor/chart-editors';
 import type { FieldBinding } from '../editor/schemas';
-import { formatNumber, withUnit } from '../format';
+import { TICK_CHARS, fitNumber, formatNumber, withUnit } from '../format';
 import { boundaries, wallTime } from '../history/timezone';
 import type { Zone } from '../history/timezone';
 import { localize } from '../localize';
@@ -308,7 +309,8 @@ function render(ctx: ChartContext): TemplateResult {
   const longest = Math.max(0, ...ridges.map((r) => r.name.length));
   const plotPx = Math.max(40, width - 32 - Math.min(width * NAMES_SHARE, longest * 7 + 10));
   const { step, ticks } = valueTicks(lo, hi, Math.floor(plotPx / LABEL_PX));
-  const unitOf = ridges.find((r) => r.summary)!.series;
+  // Ridges in different units share no unit: the axis then shows bare numbers.
+  const unit = sharedUnit(ridges.map((r) => r.series.entity));
   const tooltip = tooltipEnabled(ctx.raw);
   const hover = tooltip ? hoverHandlers(ctx, layout) : undefined;
   const state = hovers.get(ctx.host);
@@ -358,10 +360,10 @@ function render(ctx: ChartContext): TemplateResult {
       <div class="rl-axis">
         ${ticks.map((v, i) => {
           const left = (v - lo) / (hi - lo);
-          const text = formatNumber(v, stepDecimals(step), ctx.hass);
+          const text = fitNumber(v, stepDecimals(step), ctx.hass, TICK_CHARS);
           const edge = left < 0.06 ? 'start' : left > 0.94 ? 'end' : '';
           return html`<span class="axis-label ${edge}" style="left:${pct(left)}"
-            >${i === ticks.length - 1 ? withUnit(text, unitOf.entity.unit) : text}</span
+            >${i === ticks.length - 1 ? withUnit(text, unit) : text}</span
           >`;
         })}
       </div>

@@ -352,3 +352,41 @@ export const partsStyles = css`
     white-space: nowrap;
   }
 `;
+
+/**
+ * A CSS `left` / `right` for a label that starts at `position` (a percentage) and runs `text` long,
+ * held back so it ends at the plot's edge instead of past it (a ch is a digit's width), but never
+ * pulled before the plot's start.
+ */
+export function keepInside(position: string, text: string, pad = 8): string {
+  return `max(0px, min(${position}, calc(100% - ${text.length}ch - ${pad}px)))`;
+}
+
+/**
+ * Entities a share chart can't draw, listed under it (in `className` blocks) so they can still be
+ * tapped: those with no reading, under `noReadingKey`, then those below zero, since a share of a
+ * total can't be negative.
+ */
+export function leftOutLists(
+  ctx: Pick<ChartContext, 'items' | 'hass'>,
+  className: string,
+  noReadingKey: string,
+): TemplateResult | typeof nothing {
+  const listed = ctx.items.map((e, index) => ({ e, index }));
+  const none = listed.filter(({ e }) => !e.available);
+  const negative = listed.filter(({ e }) => e.available && e.value !== null && e.value < 0);
+  const block = (key: string, list: { e: ResolvedEntity; index: number }[]) =>
+    list.length
+      ? html`<div class=${className}>
+          <span>${localize(ctx.hass, key)}</span>
+          ${list.map(
+            ({ e, index }) =>
+              html`<span class="entity" data-index=${index} tabindex="0" aria-label=${e.label}
+                >${e.name} (${e.display})</span
+              >`,
+          )}
+        </div>`
+      : nothing;
+  if (!none.length && !negative.length) return nothing;
+  return html`${block(noReadingKey, none)}${block('share_below_zero', negative)}`;
+}

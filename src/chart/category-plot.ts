@@ -6,7 +6,7 @@ import type { XY } from './paths';
 import { linear } from './scale';
 import { choice } from '../editor/chart-editors';
 import type { FieldBinding } from '../editor/schemas';
-import { formatNumber } from '../format';
+import { TICK_CHARS, fitNumber } from '../format';
 import type { ChartContext } from '../styles/index';
 import type { CardConfig, HomeAssistant } from '../types';
 
@@ -196,7 +196,7 @@ export function numberScale(
 ): ValueScale {
   const o = categoryOptions(raw);
   const axis = valueAxis(data, { min: o.min, max: o.max }, count);
-  return { domain: axis.domain, ticks: axis.ticks, format: (v) => formatNumber(v, axis.decimals, hass) };
+  return { domain: axis.domain, ticks: axis.ticks, format: (v) => fitNumber(v, axis.decimals, hass, TICK_CHARS) };
 }
 
 /** Hours of the day, 0 to 24, labelled as clock times in the user's clock (24 or 12 hour). */

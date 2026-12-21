@@ -44,7 +44,7 @@ import {
   layoutSchema,
 } from '../editor/chart-editors';
 import type { FieldBinding } from '../editor/schemas';
-import { formatNumber, withUnit } from '../format';
+import { TICK_CHARS, fitNumber, formatNumber, withUnit } from '../format';
 import { localize } from '../localize';
 import type { CardConfig, HomeAssistant } from '../types';
 import type { ChartContext, ChartEditorContext, ChartStyleModule } from './index';
@@ -239,7 +239,7 @@ export const histogram: ChartStyleModule = {
     })}`;
 
     const decimals = edgeDecimals(edges);
-    const xLabel = (v: number) => formatNumber(v, xDecimals(axes), ctx.hass);
+    const xLabel = (v: number) => fitNumber(v, xDecimals(axes), ctx.hass, TICK_CHARS);
     const yLabel = (v: number) =>
       opts.showAs === 'percent'
         ? `${formatNumber(v, axes.value.decimals, ctx.hass)}%`

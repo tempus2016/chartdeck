@@ -16,8 +16,9 @@ import { cachedSchema, chartForm, choice } from '../editor/chart-editors';
 import { setOption } from '../editor/edit';
 import '../editor/limit-field';
 import type { FieldBinding } from '../editor/schemas';
-import { formatNumber, withUnit } from '../format';
+import { fitNumber, formatNumber, withUnit } from '../format';
 import { localize } from '../localize';
+import { shortDisplay } from '../resolve';
 import type { ResolvedEntity } from '../resolve';
 import type { CardConfig, HomeAssistant, Limit } from '../types';
 import type { ChartContext, ChartEditorContext, ChartStyleModule, EntityFields } from './index';
@@ -123,13 +124,26 @@ export function resolveCenter(
   };
 }
 
-/** "+1.4 °C" or "−0.8 °C": a difference with its sign, in the entity's decimals and unit. */
-export function differenceText(diff: number, e: ResolvedEntity, hass: HomeAssistant | undefined): string {
-  const text = formatNumber(Math.abs(diff), e.decimals, hass);
+/**
+ * "+1.4 °C" or "−0.8 °C": a difference with its sign, in the entity's decimals and unit. `short`
+ * shortens a long number (+4.8T B), for a label beside its bar.
+ */
+export function differenceText(
+  diff: number,
+  e: ResolvedEntity,
+  hass: HomeAssistant | undefined,
+  short = false,
+): string {
+  const text = short
+    ? fitNumber(Math.abs(diff), e.decimals, hass, LABEL_CHARS)
+    : formatNumber(Math.abs(diff), e.decimals, hass);
   const zero = Number(text.replace(/[^\d]/g, '')) === 0;
   const sign = zero ? '' : diff < 0 ? '−' : '+';
   return withUnit(`${sign}${text}`, e.unit);
 }
+
+/** Characters of number a bar's label keeps before it shortens (4.8T): the labels' room comes off the bars. */
+const LABEL_CHARS = 8;
 
 const pct = (f: number) => `${(f * 100).toFixed(3)}%`;
 
@@ -159,7 +173,7 @@ function renderDiverging(ctx: ChartContext, o: DivergingOptions): TemplateResult
     const diff = layout.bars[i].diff;
     if (diff === null) return '–';
     if (o.labels === 'none' || !show.value) return '';
-    return o.labels === 'value' ? e.display : differenceText(diff, e, ctx.hass);
+    return o.labels === 'value' ? shortDisplay(e, ctx.hass, LABEL_CHARS + 4) : differenceText(diff, e, ctx.hass, true);
   };
   const texts = ctx.items.map((_, i) => text(i));
   const below = texts.filter((_, i) => (layout.bars[i].diff ?? 0) < 0);

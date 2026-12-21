@@ -1,3 +1,4 @@
+import { leftOutLists } from '../chart/parts';
 import { css, html, nothing, svg } from 'lit';
 import type { TemplateResult } from 'lit';
 import { baseColor, onFillText } from '../bands';
@@ -96,19 +97,9 @@ function nodeLabel(node: TreeNode, ctx: ChartContext, unit: string | undefined):
   return unit === undefined ? node.name : `${node.name}, ${totalText(node.value, ctx, unit)}`;
 }
 
-/** Entities with no number, listed under the chart so they can still be tapped. */
+/** Entities with no number or below zero, listed under the chart so they can still be tapped. */
 function noReading(ctx: ChartContext): TemplateResult | typeof nothing {
-  const list = ctx.items.map((e, index) => ({ e, index })).filter(({ e }) => !e.available);
-  if (!list.length) return nothing;
-  return html`<div class="hierarchy-missing">
-    <span>${localize(ctx.hass, 'hierarchy_no_reading')}</span>
-    ${list.map(
-      ({ e, index }) =>
-        html`<span class="entity" data-index=${index} tabindex="0" aria-label=${e.label}
-          >${e.name} (${e.display})</span
-        >`,
-    )}
-  </div>`;
+  return leftOutLists(ctx, 'hierarchy-missing', 'hierarchy_no_reading');
 }
 
 const FIELDS: FieldBinding[] = [
@@ -241,8 +232,13 @@ export function sunburstLegend(
           ? html`<span class="legend-value">${totalText(node.value, ctx, unit)}</span>`
           : nothing;
       return node.entity
-        ? html`<span class="entity legend-item" data-index=${node.index} tabindex="0" aria-label=${node.entity.label}
-            >${swatch}${node.name} ${value}</span
+        ? html`<span
+            class="entity legend-item"
+            data-index=${node.index}
+            tabindex="0"
+            aria-label=${node.entity.label}
+            title=${node.name}
+            >${swatch}<span class="legend-name">${node.name}</span> ${value}</span
           >`
         : legendGroup(ctx, node, swatch, value, unit);
     })}
@@ -266,7 +262,8 @@ function legendGroup(
     aria-label=${target?.label ?? nothing}
     @click=${target?.click}
     @keydown=${target?.keydown}
-    >${swatch}${node.name} ${value}</span
+    title=${node.name}
+    >${swatch}<span class="legend-name">${node.name}</span> ${value}</span
   >`;
 }
 
@@ -369,12 +366,24 @@ const sharedStyles = css`
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    max-width: 100%;
+    min-width: 0;
+  }
+  /* A long name (or a raw entity id) ends in an ellipsis; its value and swatch keep their size. */
+  .hierarchy-legend .legend-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .hierarchy-legend .legend-value {
+    flex: none;
+    white-space: nowrap;
     color: var(--primary-text-color);
     font-weight: 500;
   }
   .hierarchy-legend .swatch {
+    flex: none;
     width: 10px;
     height: 10px;
     border-radius: 50%;

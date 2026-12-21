@@ -3,10 +3,11 @@ import type { TemplateResult } from 'lit';
 import { baseColor } from '../bands';
 import { extentOf, lowHigh, niceTicks, readingAt } from '../chart/compare';
 import type { TimedValue } from '../chart/compare';
+import { chartWidth, stopChartWidth } from '../chart/grid';
 import { disconnectHistory, frameMessage, frameStyles, historyFrame, validateHistoryOptions } from '../chart/frame';
 import { ROLLING_HISTORY_FIELDS, cachedSchema, chartForm, choice, rollingHistorySchema } from '../editor/chart-editors';
 import type { FieldBinding } from '../editor/schemas';
-import { formatNumber, withUnit } from '../format';
+import { TICK_CHARS, fitNumber, formatNumber, withUnit } from '../format';
 import { parsePeriod } from '../history/period';
 import type { Period } from '../history/period';
 import { localize } from '../localize';
@@ -178,6 +179,10 @@ function describe(row: DumbbellRow, ctx: ChartContext, period: Period): string {
   return `${e.name}: ${parts.join(', ')}`;
 }
 
+/** A low or high mark's label: the number, shortened (4.8T) past nine characters. */
+function markText(v: number, decimals: number, ctx: ChartContext): string {
+  return fitNumber(v, decimals, ctx.hass, 9);
+}
 function renderRow(
   row: DumbbellRow,
   ctx: ChartContext,
@@ -231,7 +236,7 @@ function renderRow(
                       html`<span
                         class="db-label ${i === 0 && row.labelled.length > 1 ? 'lo' : 'hi'}"
                         style="--f:${at(m.value)}"
-                        >${formatNumber(m.value, e.decimals, ctx.hass)}</span
+                        >${markText(m.value, e.decimals, ctx)}</span
                       >`,
                   )
                 : nothing
@@ -545,7 +550,10 @@ export const dumbbell: ChartStyleModule = {
     }
   },
   editor: dumbbellEditor,
-  disconnect: disconnectHistory,
+  disconnect(host) {
+    disconnectHistory(host);
+    stopChartWidth(host);
+  },
   render(ctx) {
     const { ends, orientation, showNow } = optionsOf(ctx.raw);
     const period = parsePeriod(ctx.raw.period as CardConfig['period']);
@@ -558,25 +566,38 @@ export const dumbbell: ChartStyleModule = {
       if (frame.status !== 'ready') return frameMessage(frame, ctx) ?? html``;
       rows = dumbbellRows(ctx.items, ends, (i) => frame.series[i]?.points ?? [], frame.range.start, showNow);
     }
+    const { show } = ctx.config;
+    const longest = Math.max(...ctx.items.map((e) => e.name.length));
+    // The low label sits left of its dot and the high one right: leave room either side for the
+    // longest one, so it never runs into the names or off the card.
+    const labelCh = Math.max(
+      0,
+      ...rows.flatMap((r) => r.labelled.map((m) => markText(m.value, r.entity.decimals, ctx).length)),
+    );
+    const padded = orientation === 'horizontal' && show.value && labelCh > 0;
+    const pad = padded ? `;--pad:max(40px, calc(${(labelCh * 0.47).toFixed(2)}em + 18px))` : '';
+    // Fewer value ticks when that room leaves the plot narrow (about 60 px a tick), so they don't touch.
+    const width = chartWidth(ctx) - 32;
+    const namePx = show.name ? Math.min((Math.min(longest, 16) + 1) * 7.5, width * 0.38) + 8 : 0;
+    const padPx = padded ? Math.max(40, labelCh * 0.47 * 14 + 18) : 40;
+    const plotPx = orientation === 'horizontal' ? width - namePx - 2 * padPx : width;
     const span = extentOf(rows.flatMap((r) => r.marks.map((m) => m.value)));
-    const ticks = span ? niceTicks(span[0], span[1], 4) : [];
+    const ticks = span ? niceTicks(span[0], span[1], Math.max(2, Math.min(4, Math.floor(plotPx / 60)))) : [];
     const [d0, d1] = ticks.length ? [ticks[0], ticks[ticks.length - 1]] : [0, 1];
     const at = (v: number) => (d1 === d0 ? 0.5 : (v - d0) / (d1 - d0));
     const unit = sharedUnit(ctx.items);
     const decimals = stepDecimals(ticks);
-    const { show } = ctx.config;
-    const longest = Math.max(...ctx.items.map((e) => e.name.length));
     const nameW = `min(${Math.min(longest, 16) + 1}ch, 38%)`;
     const label = localize(ctx.hass, 'chart_aria', {
       style: localize(ctx.hass, 'editor_style_dumbbell'),
       names: ctx.items.map((e) => e.name).join(', '),
     });
     const tickLabels = ticks.map(
-      (v) => html`<span class="db-tick" style="--f:${at(v)}">${formatNumber(v, decimals, ctx.hass)}</span>`,
+      (v) => html`<span class="db-tick" style="--f:${at(v)}">${fitNumber(v, decimals, ctx.hass, TICK_CHARS)}</span>`,
     );
     const body = rows.map((row) => renderRow(row, ctx, ends, at, ticks, period));
     const classes = `db ${orientation} ${show.name ? '' : 'no-names'} ${show.value ? '' : 'no-values'}`;
-    return html`<div class=${classes} style="--name-w:${nameW}" role="group" aria-label=${label}>
+    return html`<div class=${classes} style="--name-w:${nameW}${pad}" role="group" aria-label=${label}>
       ${span ? legend(ctx, ends, showNow, rows, period, unit) : nothing}
       ${
         orientation === 'horizontal'

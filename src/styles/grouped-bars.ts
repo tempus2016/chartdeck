@@ -1,3 +1,4 @@
+import { keepInside } from '../chart/parts';
 import { css, html, nothing, svg } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { baseColor, onFillText } from '../bands';
@@ -6,6 +7,7 @@ import { cachedSchema, chartForm, choice } from '../editor/chart-editors';
 import type { FieldBinding } from '../editor/schemas';
 import { formatNumber, withUnit } from '../format';
 import { localize } from '../localize';
+import { shortDisplay } from '../resolve';
 import type { ResolvedEntity } from '../resolve';
 import type { ChartContext, ChartEditorContext, ChartStyleModule } from './index';
 import type { CardConfig, HomeAssistant, SortMode } from '../types';
@@ -261,9 +263,12 @@ function renderBars(ctx: ChartContext) {
         mode === 'grouped' && show.value
           ? html`<span
               class="bar-value ${e.available ? '' : 'unavailable'} ${negative ? 'left' : ''}"
-              style="${negative ? 'right' : 'left'}:${pct(negative ? 1 - x(s.to) : e.available ? x(s.to) : zero)};top:${top}px;height:${height}px"
+              style="${negative ? 'right' : 'left'}:${keepInside(
+                pct(negative ? 1 - x(s.to) : e.available ? x(s.to) : zero),
+                shortDisplay(e, hass, 12),
+              )};top:${top}px;height:${height}px"
               aria-hidden="true"
-              >${e.display}</span
+              >${shortDisplay(e, hass, 12)}</span
             >`
           : nothing
       }`;
@@ -280,7 +285,7 @@ function renderBars(ctx: ChartContext) {
       row.total === null ? first.display : withUnit(formatNumber(row.total, first.decimals, hass), first.unit);
     return html`<span
       class="bar-value total ${row.total === null ? 'unavailable' : ''} ${onLeft ? 'left' : ''}"
-      style="${onLeft ? 'right' : 'left'}:${pct(onLeft ? 1 - x(left) : x(right))};top:${ROW_PAD}px;height:${STACK_H}px"
+      style="${onLeft ? 'right' : 'left'}:${keepInside(pct(onLeft ? 1 - x(left) : x(right)), textOut)};top:${ROW_PAD}px;height:${STACK_H}px"
       aria-hidden="true"
       >${textOut}</span
     >`;
@@ -434,6 +439,10 @@ export const groupedBars: ChartStyleModule = {
       line-height: 1;
       white-space: nowrap;
       color: var(--primary-text-color);
+      font-variant-numeric: tabular-nums;
+      /* Held inside the plot, a long value can sit over its bar's end: a chip keeps it legible. */
+      background: var(--card-background-color, var(--ha-card-background, #fff));
+      border-radius: 4px;
       transition:
         left var(--cd-duration) var(--cd-easing),
         right var(--cd-duration) var(--cd-easing);

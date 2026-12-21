@@ -1,3 +1,4 @@
+import { leftOutLists } from '../chart/parts';
 import { css, html, nothing, svg } from 'lit';
 import type { SVGTemplateResult, TemplateResult } from 'lit';
 import { baseColor, onFillText } from '../bands';
@@ -254,7 +255,6 @@ function render(ctx: ChartContext): TemplateResult {
   const groups = circles.filter((c) => !c.node.entity);
   const leaves = circles.filter((c) => c.node.entity);
   const unit = sharedUnit(ctx.items);
-  const noReading = ctx.items.map((e, index) => ({ e, index })).filter(({ e }) => !e.available);
   const set = (i: number | undefined) => () => {
     if (i === undefined) hovered.delete(ctx.host);
     else hovered.set(ctx.host, i);
@@ -284,20 +284,7 @@ function render(ctx: ChartContext): TemplateResult {
   return html`${
     sum ? html`<div class="packing-head">${localize(ctx.hass, 'treemap_total', { value: sum })}</div>` : nothing
   }
-  ${body}
-  ${
-    noReading.length
-      ? html`<div class="packing-missing">
-          <span>${localize(ctx.hass, 'treemap_no_reading')}</span>
-          ${noReading.map(
-            ({ e, index }) =>
-              html`<span class="entity" data-index=${index} tabindex="0" aria-label=${e.label}
-                >${e.name} (${e.display})</span
-              >`,
-          )}
-        </div>`
-      : nothing
-  }`;
+  ${body} ${leftOutLists(ctx, 'packing-missing', 'treemap_no_reading')}`;
 }
 
 const FIELDS: FieldBinding[] = [...GROUP_FIELDS, { name: 'circle_packing_labels', path: ['labels'], default: 'auto' }];
