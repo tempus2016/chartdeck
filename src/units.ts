@@ -29,6 +29,38 @@ const FAMILIES: Record<string, Record<string, [number, number]>> = {
     psi: [6894.757293168, 0],
   },
   length: { mm: [1, 0], cm: [10, 0], m: [1e3, 0], in: [25.4, 0], ft: [304.8, 0] },
+  // Home Assistant's data size and data rate units, in bytes: decimal kB/MB/GB… are powers of
+  // 1000, binary KiB/MiB/GiB… powers of 1024, and a bit is an eighth of a byte.
+  data_size: {
+    bit: [1 / 8, 0],
+    kbit: [1e3 / 8, 0],
+    Mbit: [1e6 / 8, 0],
+    Gbit: [1e9 / 8, 0],
+    B: [1, 0],
+    kB: [1e3, 0],
+    MB: [1e6, 0],
+    GB: [1e9, 0],
+    TB: [1e12, 0],
+    PB: [1e15, 0],
+    KiB: [2 ** 10, 0],
+    MiB: [2 ** 20, 0],
+    GiB: [2 ** 30, 0],
+    TiB: [2 ** 40, 0],
+    PiB: [2 ** 50, 0],
+  },
+  data_rate: {
+    'bit/s': [1 / 8, 0],
+    'kbit/s': [1e3 / 8, 0],
+    'Mbit/s': [1e6 / 8, 0],
+    'Gbit/s': [1e9 / 8, 0],
+    'B/s': [1, 0],
+    'kB/s': [1e3, 0],
+    'MB/s': [1e6, 0],
+    'GB/s': [1e9, 0],
+    'KiB/s': [2 ** 10, 0],
+    'MiB/s': [2 ** 20, 0],
+    'GiB/s': [2 ** 30, 0],
+  },
 };
 
 const FAMILY_OF = new Map<string, string>();
