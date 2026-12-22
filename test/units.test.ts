@@ -32,6 +32,28 @@ describe('conversions', () => {
     close(conversion('mm', 'in')?.apply(25.4), 1);
   });
 
+  it('converts data sizes and rates, decimal and binary', () => {
+    close(conversion('B', 'TB')?.apply(4815162342108), 4.815162342108);
+    close(conversion('GB', 'MB')?.apply(1.5), 1500);
+    close(conversion('GiB', 'MiB')?.apply(1), 1024);
+    close(conversion('B', 'KiB')?.apply(2048), 2);
+    close(conversion('MB', 'Mbit')?.apply(1), 8);
+    close(conversion('Mbit/s', 'MB/s')?.apply(100), 12.5);
+    close(conversion('kbit/s', 'Mbit/s')?.apply(2500), 2.5);
+    close(conversion('B/s', 'MiB/s')?.apply(2 ** 21), 2);
+    expect(conversion('MB', 'MB/s')).toBeUndefined();
+    expect(convertibleUnits('GB')).toContain('TB');
+    expect(convertibleUnits('Mbit/s')[0]).toBe('Mbit/s');
+  });
+
+  it('shows a byte counter in TB when asked', () => {
+    const hass = makeHass({ 'sensor.wan': ['4815162342108', { unit_of_measurement: 'B' }] });
+    const [e] = resolveEntities(cfg([{ entity: 'sensor.wan', unit: 'TB', decimals: 2 }]), hass);
+    expect(e.unit).toBe('TB');
+    close(e.value ?? undefined, 4.815162342108);
+    expect(e.display).toBe('4.82 TB');
+  });
+
   it('knows no conversion for the same unit, across families, or for unknown units', () => {
     expect(conversion('W', 'W')).toBeUndefined();
     expect(conversion('W', 'kWh')).toBeUndefined();
@@ -174,6 +196,23 @@ describe('editor', () => {
       select: { mode: 'dropdown', custom_value: true, options: ['W', 'kW', 'MW'] },
     });
     expect(entityTextSchema('W')).toBe(entityTextSchema('W'));
+    expect((unitOf(entityTextSchema('B')) as { select: { options: string[] } }).select.options).toEqual([
+      'B',
+      'bit',
+      'kbit',
+      'Mbit',
+      'Gbit',
+      'kB',
+      'MB',
+      'GB',
+      'TB',
+      'PB',
+      'KiB',
+      'MiB',
+      'GiB',
+      'TiB',
+      'PiB',
+    ]);
   });
 });
 
