@@ -52,11 +52,28 @@ import { presetFor } from './bands-editor';
 import { limitMode } from './limit-field';
 import { classDefaults, withClassDefaults } from '../class-defaults';
 import { matchEntities } from '../fill';
+import { normalizeConfig } from '../config';
+import { resolveEntities, sortEntities } from '../resolve';
 import type { ClassDefaults } from '../class-defaults';
 
 /** Styles that draw a chart for each entity, and how many before the card says it gets tall. */
 const TALL_STYLES = new Set<StyleName>(['heatmap', 'spiral', 'needle', 'pictograph']);
 const MANY_ENTITIES = 12;
+/** Styles that add their readings together: into a total, shares of one, or stacked layers. */
+const SUM_STYLES = new Set<StyleName>([
+  'pie',
+  'waffle',
+  'treemap',
+  'sunburst',
+  'marimekko',
+  'circle_packing',
+  'waterfall',
+  'pareto',
+  'streamgraph',
+  'sankey',
+  'chord',
+  'funnel',
+]);
 
 /** A rule with at least one key set (an empty `include: {}` doesn't count). */
 function hasRule(rule: unknown): boolean {
@@ -459,7 +476,8 @@ export class ChartdeckCardEditor extends LitElement {
           count === 1
             ? this._label('editor_summary_entity_one')
             : localize(this.hass, 'editor_summary_entities', { count });
-        return `${text}${rules}`;
+        const mixed = this._mixedUnits().length ? ` · ${this._label('editor_summary_mixed_units')}` : '';
+        return `${text}${rules}${mixed}`;
       }
       case 'style':
         return this._label(`editor_style_${config.style ?? 'bar'}`);
@@ -572,7 +590,7 @@ export class ChartdeckCardEditor extends LitElement {
         .numeric=${!isChart(STYLES[(this._config?.style ?? 'bar') as StyleName] ?? STYLES.bar)}
         @value-changed=${this._entitiesChanged}
       ></cd-entities-editor>
-      ${this._manyHint()} ${this._rules()}`;
+      ${this._manyHint()} ${this._mixedUnitsHint()} ${this._rules()}`;
   }
 
   /**
@@ -718,6 +736,42 @@ export class ChartdeckCardEditor extends LitElement {
         count,
         style: this._label(`editor_style_${style}`),
         limit: this._label('editor_limit'),
+      })}</ha-alert
+    >`;
+  }
+
+  /**
+   * The different units a style that adds readings together would add (a pie's shares, a
+   * waterfall's running total, rings with a total or average in the middle), or none when they
+   * agree. 20 °C and 300 W add up to nothing. The card still draws them, so cards that already mix
+   * keep working; the editor says so instead.
+   */
+  private _mixedUnits(): string[] {
+    const config = this._config;
+    const style = (config?.style ?? 'bar') as StyleName;
+    if (!config || !this.hass) return [];
+    const rings = style === 'rings' && (config as { center?: unknown }).center !== 'none';
+    if (!SUM_STYLES.has(style) && !rings) return [];
+    try {
+      const normal = normalizeConfig(config);
+      const shown = sortEntities(resolveEntities(normal, this.hass), normal.sort).slice(0, normal.limit);
+      const units = [...new Set(shown.filter((e) => e.available).map((e) => e.unit))];
+      return units.length > 1 ? units : [];
+    } catch {
+      // A config the card rejects shows its own error; there is nothing to add up yet.
+      return [];
+    }
+  }
+
+  private _mixedUnitsHint(): TemplateResult | typeof nothing {
+    const units = this._mixedUnits();
+    if (!units.length) return nothing;
+    const none = this._label('editor_notice_no_unit');
+    return html`<ha-alert class="notice" data-hint="units" alert-type="warning"
+      >${localize(this.hass, 'editor_notice_mixed_units', {
+        style: this._label(`editor_style_${this._config?.style ?? 'bar'}`),
+        units: units.map((u) => u || none).join(', '),
+        unit: this._label('editor_unit'),
       })}</ha-alert
     >`;
   }
