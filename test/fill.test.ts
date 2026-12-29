@@ -72,6 +72,18 @@ describe('matchEntities', () => {
     ]);
   });
 
+  it("takes a child device's area from its parent unless it has its own", () => {
+    const hass = house();
+    hass.devices!.dev_lounge = { id: 'dev_lounge', area_id: null, labels: [], parent_device_id: 'dev_door' };
+    expect(match({ area: 'hall' }, undefined, hass)).toEqual(['sensor.door_battery', 'sensor.lounge_temp']);
+    expect(match({ floor: 'ground', device_class: 'temperature' }, { area: 'hall' }, hass)).toEqual([
+      'sensor.kitchen_temp',
+    ]);
+    hass.devices = { ...hass.devices, dev_lounge: { ...hass.devices!.dev_lounge, area_id: 'lounge' } };
+    expect(match({ area: 'hall' }, undefined, hass)).toEqual(['sensor.door_battery']);
+    expect(match({ area: 'lounge' }, undefined, hass)).toEqual(['sensor.lounge_temp']);
+  });
+
   it('reads the area from the entity, else its device, and the floor from the area', () => {
     expect(match({ area: 'kitchen' })).toEqual(['input_number.kitchen_target', 'sensor.kitchen_temp']);
     expect(match({ area: 'lounge' })).toEqual(['sensor.lounge_temp']);
