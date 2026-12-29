@@ -260,7 +260,16 @@ export interface HomeAssistant {
       hidden?: boolean;
     }
   >;
-  devices?: Record<string, { id: string; area_id?: string | null; labels?: string[] }>;
+  devices?: Record<
+    string,
+    {
+      id: string;
+      area_id?: string | null;
+      labels?: string[];
+      /** Set on a child device (Home Assistant 2026.9+): the device it is a part of. */
+      parent_device_id?: string | null;
+    }
+  >;
   areas?: Record<string, { area_id: string; name?: string; floor_id?: string | null }>;
   locale?: {
     language: string;
