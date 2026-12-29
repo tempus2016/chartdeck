@@ -8,6 +8,12 @@ import type { HomeAssistant } from './types';
  * a section of Chartdeck cards for every sensor type in one area.
  */
 class ChartdeckAreaSectionStrategy extends HTMLElement {
+  /**
+   * The registries the section is worked out from: it is generated again only when one of these
+   * changes (Home Assistant 2026.7+), not when a floor does.
+   */
+  static registryDependencies = ['entities', 'devices', 'areas'] as const;
+
   static async generate(config: AreaSectionConfig, hass: HomeAssistant): Promise<SectionConfig> {
     return areaSection(config, hass);
   }
