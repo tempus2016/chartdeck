@@ -3,6 +3,7 @@ import { ETA_STYLES, parseEtaOptions } from './eta';
 import { normalizeRule } from './fill';
 import { formulaEntities, readFormula } from './formula';
 import { DEFAULT_ANGLES, parseGaugeOptions } from './gauge';
+import { checkName } from './names';
 import { normalizeStateMap } from './state-map';
 import { STYLE_NAMES } from './types';
 import type {
@@ -130,6 +131,7 @@ export function mergeEntity(raw: string | EntityConfig, card: EntityOptions, ind
     ),
   };
   const name = pick(own.name, card.name);
+  checkName(name, `Entity ${index + 1}`);
   const icon = pick(own.icon, card.icon);
   const unit = pick(own.unit, card.unit);
   const target = pick(toLimit(own.target, 'target'), toLimit(card.target, 'target'));
