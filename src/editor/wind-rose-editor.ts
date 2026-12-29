@@ -2,6 +2,7 @@ import { html, nothing } from 'lit';
 import type { TemplateResult } from 'lit';
 import { SECTOR_COUNTS } from '../chart/wind';
 import { localize } from '../localize';
+import { displayName } from '../names';
 import type { ChartEditorContext } from '../styles/index';
 import type { CardConfig } from '../types';
 import { HISTORY_FIELDS, cachedSchema, chartForm, choice, historySchema, historyVariant } from './chart-editors';
@@ -35,7 +36,7 @@ function entityName(ctx: ChartEditorContext, raw: CardConfig['entities'] extends
   if (raw === undefined) return localize(ctx.hass, 'editor_wind_none');
   const id = typeof raw === 'string' ? raw : raw.entity;
   const own = typeof raw === 'string' ? undefined : raw.name;
-  return own ?? (ctx.hass?.states[id]?.attributes?.friendly_name as string | undefined) ?? id;
+  return displayName(own, ctx.hass?.states[id], id, ctx.hass);
 }
 
 /** The wind rose's Chart section: which entity is which, the span, sectors, calm and layout. */

@@ -12,6 +12,7 @@ import {
   entityActionsSchema,
   entityAttributeSchema,
   entityTextSchema,
+  nameField,
   formData,
 } from './schemas';
 import type { FieldBinding } from './schemas';
@@ -278,7 +279,10 @@ export class CdEntitiesEditor extends LitElement {
         'entity-text',
         index,
         own,
-        entityTextSchema(sensorUnit(this.hass, own.entity, own.attribute)),
+        entityTextSchema(
+          sensorUnit(this.hass, own.entity, own.attribute),
+          nameField(this.hass, entityId(own), own.entity ? undefined : own.formula),
+        ),
         ENTITY_TEXT_FIELDS,
       )}
       ${

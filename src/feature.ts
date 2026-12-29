@@ -12,6 +12,7 @@ import { pauseStore, storeFor } from './history/store';
 import type { Point } from './history/types';
 import { LanguageController } from './language-controller';
 import { localize } from './localize';
+import { namesChanged } from './names';
 import { resolveEntities } from './resolve';
 import type { ResolvedEntity } from './resolve';
 import { columnPoints, sparkline } from './styles/sparkline';
@@ -256,6 +257,7 @@ export class ChartdeckFeature extends LitElement {
     }
     for (const band of this._raw?.severity ?? []) if (typeof band.from === 'string') ids.push(band.from);
     if (ids.some((x) => prev.states[x] !== next.states[x])) return true;
+    if (namesChanged(this._card?.config, prev, next)) return true;
     return prev.themes?.darkMode !== next.themes?.darkMode || prev.locale !== next.locale;
   }
 

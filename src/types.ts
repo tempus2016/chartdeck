@@ -139,8 +139,15 @@ export interface ActionConfig {
   action: string;
   [key: string]: unknown;
 }
+/** One part of a name: the entity's own, its device, area or floor, or fixed text. */
+export interface NameItem {
+  type: string;
+  text?: string;
+}
+/** A name as written, or put together from parts (Home Assistant 2026.4+). */
+export type EntityName = string | NameItem | NameItem[];
 export interface EntityOptions {
-  name?: string;
+  name?: EntityName;
   icon?: string;
   min?: Limit;
   max?: Limit;
@@ -283,6 +290,8 @@ export interface HomeAssistant {
   language?: string;
   themes?: { darkMode?: boolean; theme?: string };
   formatEntityState?(stateObj: HassEntity, state?: string): string;
+  /** Home Assistant 2026.4+: a name from its parts, as the built-in cards show it. */
+  formatEntityName?(stateObj: HassEntity, name?: EntityName, options?: { separator?: string }): string;
   /** Home Assistant's websocket call; charts load history and statistics with it. */
   callWS?<T>(msg: Record<string, unknown>): Promise<T>;
   /** Home Assistant's REST call (path after `/api/`); calendar annotations load events with it. */

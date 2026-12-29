@@ -15,6 +15,7 @@ import { pauseStore } from './history/store';
 import './editor/chartdeck-card-editor';
 import { formatNumber } from './format';
 import { localize } from './localize';
+import { namesChanged } from './names';
 import { matchedIds, resolveBands, resolveEntities, sortEntities, watchedEntityIds } from './resolve';
 import type { ResolvedEntity } from './resolve';
 import { STYLES, isChart } from './styles/index';
@@ -219,6 +220,7 @@ export class ChartdeckCard extends LitElement {
       }
     }
     return (
+      namesChanged(this._config, prev, next) ||
       prev.themes?.darkMode !== next.themes?.darkMode ||
       prev.themes?.theme !== next.themes?.theme ||
       prev.locale !== next.locale
