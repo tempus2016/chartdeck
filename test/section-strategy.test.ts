@@ -9,6 +9,7 @@ interface StrategyClass {
   generate(config: AreaSectionConfig, hass: HomeAssistant): Promise<unknown>;
   getStubConfig(hass: HomeAssistant): AreaSectionConfig;
   getConfigElement(): HTMLElement;
+  registryDependencies: readonly string[];
 }
 type Editor = HTMLElement & {
   hass?: HomeAssistant;
@@ -31,6 +32,10 @@ describe('area section strategy', () => {
 
   it('generates from the pure function', async () => {
     expect(await strategy().generate(kitchen, hass)).toEqual(areaSection(kitchen, hass));
+  });
+
+  it('is generated again for the registries it reads, and no others', () => {
+    expect([...strategy().registryDependencies].sort()).toEqual(['areas', 'devices', 'entities']);
   });
 
   it('stubs with the first area', () => {
