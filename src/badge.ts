@@ -12,6 +12,7 @@ import { key } from './history/fetch';
 import { pauseStore, storeFor } from './history/store';
 import type { Point } from './history/types';
 import { LanguageController } from './language-controller';
+import { namesChanged } from './names';
 import { iconOverride, resolveEntities, watchedEntityIds } from './resolve';
 import type { ResolvedEntity } from './resolve';
 import type { CardConfig, EntityConfig, HomeAssistant, NormalizedConfig } from './types';
@@ -154,6 +155,7 @@ export class ChartdeckBadge extends LitElement {
     const next = this.hass;
     if (!prev || !next) return true;
     for (const id of this._watched) if (prev.states[id] !== next.states[id]) return true;
+    if (namesChanged(this._config, prev, next)) return true;
     return prev.themes?.darkMode !== next.themes?.darkMode || prev.locale !== next.locale;
   }
 

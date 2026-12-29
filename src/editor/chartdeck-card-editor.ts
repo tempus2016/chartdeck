@@ -2,6 +2,7 @@ import { LitElement, css, html, nothing } from 'lit';
 import type { TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { localize } from '../localize';
+import { displayName } from '../names';
 import { STYLE_NAMES } from '../types';
 import type { Band, CardConfig, HomeAssistant, Limit, StyleName } from '../types';
 import { fireConfigChanged, setOption } from './edit';
@@ -920,8 +921,7 @@ export class ChartdeckCardEditor extends LitElement {
     const traits = entityTraits(this.hass, entity.entity);
     const list = suggestStyles(traits).filter((s) => STYLES[s.style]);
     if (!list.length) return undefined;
-    const stateObj = this.hass?.states[entity.entity];
-    const name = entity.name ?? String(stateObj?.attributes?.friendly_name ?? entity.entity);
+    const name = displayName(entity.name, this.hass?.states[entity.entity], entity.entity, this.hass);
     return { name, list, unit: entity.unit ?? (this._config?.unit as string | undefined) ?? traits?.unit };
   }
 

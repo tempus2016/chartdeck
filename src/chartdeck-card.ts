@@ -3,6 +3,8 @@ import type { PropertyValues } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { attachActions, isInteractive } from './actions';
 import { colorStops, legendItems } from './bands';
+import { entitySuggestions } from './card-suggestions';
+import type { CardSuggestion } from './card-suggestions';
 import { exportMenu, exportStyles, forgetPlotted, placeExport, stopExport, validateExport } from './chart/export';
 import { normalizeConfig } from './config';
 import { withClassDefaults } from './class-defaults';
@@ -13,6 +15,7 @@ import { pauseStore } from './history/store';
 import './editor/chartdeck-card-editor';
 import { formatNumber } from './format';
 import { localize } from './localize';
+import { namesChanged } from './names';
 import { matchedIds, resolveBands, resolveEntities, sortEntities, watchedEntityIds } from './resolve';
 import type { ResolvedEntity } from './resolve';
 import { STYLES, isChart } from './styles/index';
@@ -217,6 +220,7 @@ export class ChartdeckCard extends LitElement {
       }
     }
     return (
+      namesChanged(this._config, prev, next) ||
       prev.themes?.darkMode !== next.themes?.darkMode ||
       prev.themes?.theme !== next.themes?.theme ||
       prev.locale !== next.locale
@@ -469,6 +473,8 @@ interface CustomCardEntry {
   description: string;
   preview?: boolean;
   documentationURL?: string;
+  /** Cards to offer when an entity is picked in the card picker (Home Assistant 2026.6+). */
+  getEntitySuggestion?: (hass: HomeAssistant, entityId: string) => CardSuggestion[] | null;
 }
 const registry = ((window as unknown as { customCards?: CustomCardEntry[] }).customCards ??= []);
 if (!registry.some((card) => card.type === 'chartdeck-card')) {
@@ -478,5 +484,6 @@ if (!registry.some((card) => card.type === 'chartdeck-card')) {
     description: 'Bars, gauges and charts, set up entirely from the visual editor.',
     preview: true,
     documentationURL: 'https://tempus2016.github.io/chartdeck/',
+    getEntitySuggestion: entitySuggestions,
   });
 }

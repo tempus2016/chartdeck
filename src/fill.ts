@@ -45,7 +45,9 @@ function factsFor(state: HassEntity, hass: HomeAssistant): Facts {
   const id = state.entity_id;
   const entry = hass.entities?.[id];
   const device = entry?.device_id ? hass.devices?.[entry.device_id] : undefined;
-  const area = entry?.area_id ?? device?.area_id ?? undefined;
+  // A child device with no area of its own is in its parent's, as in Home Assistant (2026.9+).
+  const parent = device?.parent_device_id ? hass.devices?.[device.parent_device_id] : undefined;
+  const area = entry?.area_id ?? device?.area_id ?? parent?.area_id ?? undefined;
   const deviceClass = state.attributes?.device_class;
   return {
     label: [...(entry?.labels ?? []), ...(device?.labels ?? [])],

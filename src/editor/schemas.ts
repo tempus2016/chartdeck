@@ -148,17 +148,29 @@ export const ENTITY_ACTION_FIELDS: FieldBinding[] = ACTION_FIELDS.map(({ name, p
 // Schemas are built once (or once per language) so ha-form isn't handed a new array on every render.
 const TITLE_SCHEMA = [{ name: 'title', selector: { text: {} } }];
 const ACTIONS_SCHEMA = ACTION_FIELDS.map(({ name }) => ({ name, selector: { ui_action: {} } }));
+const TEXT_NAME = { name: 'name', selector: { text: {} } };
 const ENTITY_TEXT_SCHEMA = [
   {
     type: 'grid',
     name: '',
     schema: [
-      { name: 'name', selector: { text: {} } },
+      TEXT_NAME,
       { name: 'unit', selector: { text: {} } },
       { name: 'decimals', selector: { number: { min: 0, max: 20, mode: 'box' } } },
     ],
   },
 ];
+
+/**
+ * The field for an entity's name: Home Assistant's own name picker (text, or parts such as the
+ * device and area) where it can put names together (2026.4+), else a text box. `fallback` is the
+ * name shown when none is set, if that isn't the entity's.
+ */
+export function nameField(hass: HomeAssistant | undefined, entityId: string, fallback?: string) {
+  if (!hass?.formatEntityName || !entityId) return TEXT_NAME;
+  const selector = { entity_id: entityId, ...(fallback ? { default_name: fallback } : {}) };
+  return { name: 'name', selector: { entity_name: selector } };
+}
 
 const attributeSchemas = new Map<string, unknown[]>();
 
@@ -231,23 +243,23 @@ const unitSchemas = new Map<string, unknown[]>();
  * Name, unit and decimals. When the sensor's unit is one the card converts (W, °F, m/s…), the unit
  * offers the units it converts to; any other text can still be typed and is shown as written.
  */
-export function entityTextSchema(sensorUnit?: string) {
+export function entityTextSchema(sensorUnit?: string, name: { name: string; selector: object } = TEXT_NAME) {
   const units = convertibleUnits(sensorUnit);
-  if (units.length === 0) return ENTITY_TEXT_SCHEMA;
-  const key = units[0];
+  const composed = 'entity_name' in name.selector;
+  if (units.length === 0 && !composed) return ENTITY_TEXT_SCHEMA;
+  const key = `${units[0] ?? ''}|${composed ? JSON.stringify(name.selector) : ''}`;
   let schema = unitSchemas.get(key);
   if (!schema) {
     const grid = ENTITY_TEXT_SCHEMA[0];
-    schema = [
-      {
-        ...grid,
-        schema: grid.schema.map((field) =>
-          field.name === 'unit'
-            ? { name: 'unit', selector: { select: { mode: 'dropdown', custom_value: true, options: units } } }
-            : field,
-        ),
-      },
-    ];
+    const fields = grid.schema.map((field) =>
+      field.name === 'unit' && units.length
+        ? { name: 'unit', selector: { select: { mode: 'dropdown', custom_value: true, options: units } } }
+        : field,
+    );
+    // The name picker is a row of chips, so it takes a line of its own above the others.
+    schema = composed
+      ? [name, { ...grid, schema: fields.filter((field) => field.name !== 'name') }]
+      : [{ ...grid, schema: fields }];
     unitSchemas.set(key, schema);
   }
   return schema;
