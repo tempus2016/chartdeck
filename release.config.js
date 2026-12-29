@@ -11,12 +11,13 @@ const plugins = [
     {
       preset: 'conventionalcommits',
       presetConfig: {
+        // release-notes-generator 15 brings its own preset (10), which reads `effect`, not `hidden`.
         types: [
           { type: 'feat', section: 'Features' },
           { type: 'fix', section: 'Bug Fixes' },
-          { type: 'doc', hidden: false, section: 'Documentation' },
-          { type: 'docs', hidden: false, section: 'Documentation' },
-          { type: 'chore', hidden: true, section: 'Chores' },
+          { type: 'doc', effect: 'changelog', section: 'Documentation' },
+          { type: 'docs', effect: 'changelog', section: 'Documentation' },
+          { type: 'chore', section: 'Chores', effect: 'hidden' },
         ],
       },
     },
